@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://404-this-is-where-you-find-error.vercel.app/sitemap.xml

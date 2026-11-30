@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Transmission · 40.4 MHz</title>
+<meta name="description" content="The recovered transcript behind The Wrecked Manor, a haunted 404 experience.">
+<meta name="theme-color" content="#040507">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext y=%2226%22 font-size=%2226%22%3E🏚️%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:400 700;font-display:swap;src:url('/fonts/cinzel.woff2') format('woff2')}
+:root{--ink:#ede7d7;--dim:#a9a293;--red:#ff4233;--line:rgba(237,231,215,.18)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#0d131a,#040507 65%);color:var(--ink);font:16px/1.7 Georgia,'Times New Roman',serif;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:64px 22px 80px}
+.kicker{font:600 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin:0 0 14px}
+h1,h2{font-family:'Cinzel',Georgia,serif;font-weight:400;line-height:1.2;margin:0 0 18px}
+h1{font-size:clamp(30px,6vw,52px)}
+h2{font-size:clamp(20px,3vw,26px);margin-top:42px}
+p{margin:0 0 16px;color:#d6d0c2}
+.dim{color:var(--dim)}
+a{color:var(--red)}
+.rule{height:1px;background:var(--line);margin:36px 0}
+.btn{display:inline-block;margin-top:8px;padding:11px 16px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;font:600 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.btn:hover{border-color:var(--red)}
+ul{padding-left:20px;color:#d6d0c2}
+li{margin:6px 0}
+blockquote{margin:22px 0;padding:14px 18px;border-left:2px solid var(--red);background:rgba(255,66,51,.05);color:#e7e0d1;font-style:italic}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">Recovered · Reel 3 · 40.4 MHz</p>
+<h1>The Last Transmission</h1>
+<p>This page is the transcript hidden in the cellar canister. It is the thread that ties the manor together.</p>
+<blockquote>“If you are reading this, the address you asked for never existed. The house did. Every wrong door opens a room, and every room keeps one route back.”</blockquote>
+
+<h2>What the lost destination is</h2>
+<p>The lost destination is the URL itself. A 404 is not an empty page; it is a room with a history. The manor is built from the addresses visitors mistype, guess, or follow after the site has moved on. The rain outside is the noise between stations. The 40.4 MHz carrier is the one frequency that still gets through.</p>
+
+<h2>How it was built</h2>
+<ul>
+<li>One self-contained <code>public/404.html</code>: canvas scene, frost-wipe interaction, room transitions, and a procedural Web Audio score.</li>
+<li>A dependency-free Node server plus Vercel and Netlify configs, so the same page returns a real HTTP 404 on every host.</li>
+<li>Generated room stills under procedural fog, rain, lightning, film grain, and a flashlight vignette.</li>
+<li>Self-hosted Cinzel typeface. No frameworks, trackers, analytics, or third-party runtime scripts.</li>
+</ul>
+
+<h2>Credits</h2>
+<ul>
+<li>Cinzel by Natanael Gama, SIL Open Font License 1.1. License text: <a href="/fonts/OFL.txt">/fonts/OFL.txt</a>.</li>
+<li>Room art generated with Nano Banana (Google).</li>
+<li>Canvas 2D, Web Audio API, and CSS backdrop-filter are browser platform APIs.</li>
+</ul>
+
+<h2>AI disclosure</h2>
+<ul>
+<li>Planning and architecture: human (project owner).</li>
+<li>Code generation: Claude and Gemini, with GitHub Codespaces as the cloud editor.</li>
+<li>Image assets: Nano Banana (Google).</li>
+<li>Shipping pass: OpenHands agent (deployment routing, asset-name corrections, about and transmission pages, self-hosted font, README).</li>
+</ul>
+
+<div class="rule"></div>
+<p class="dim">Return to the house, or step back into the site.</p>
+<a class="btn" href="/ghost">Re-enter the manor ↗</a>
+<a class="btn" href="/">Home ↗</a>
+</main>
+</body>
+</html>

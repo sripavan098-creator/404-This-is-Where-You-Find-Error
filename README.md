@@ -2,7 +2,7 @@
 
 > An interactive haunted manor where every broken link is an explorable space.
 
-🔗 **[Live Demo](https://404-this-is-where-you-find-error.vercel.app/)** · 🎮 Try
+🔗 **[Live Demo](https://404-this-is-where-you-find-error.vercel.app/ghost)** · 🎮 Try
 [/ghost](https://404-this-is-where-you-find-error.vercel.app/ghost) and
 [/a/b/c](https://404-this-is-where-you-find-error.vercel.app/a/b/c)
 
