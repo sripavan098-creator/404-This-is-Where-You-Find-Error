@@ -21,6 +21,10 @@
 - **Spatial House**: Frosted-glass wipe outside, then clickable rooms inside
 - **3-Visit Escalation**: Quiet manor → lit window → a presence at the glass
 - **Spatial Audio**: Procedural Web Audio soundscape, silent until you opt in
+- **Room-Reactive Drone**: The low drone retunes per room (foyer 42 Hz, attic 68 Hz,
+  cellar 30 Hz) so moving through the house feels physical
+- **Tactile Feedback**: Filtered noise taps on every button and hotspot
+- **Cinematic Polish**: Animated film grain, dual-sine breathing, and a flashlight vignette
 - **The Atlas of Nowhere**: XSS-sanitized guestbook stored on this device
 - **Recovered Routes**: Clues unlock real working links back into the site
 - **Zero Framework**: Pure vanilla JS/CSS/canvas for maximum performance

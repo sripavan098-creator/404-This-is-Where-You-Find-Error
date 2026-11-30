@@ -76,7 +76,7 @@ input{flex:1;min-height:42px;padding:8px 12px;background:#0e1118;color:var(--bon
   .node{max-width:46vw;white-space:normal;text-align:center;line-height:1.25;font-size:11px;padding:8px 10px}
 }
 @media(prefers-reduced-motion:reduce){
-  .dot,.node.clue::before{animation:none}
+  .dot,.node.clue::before,body::before{animation:none}
   #fog,#intro,.node,button,.btn{transition:none}
 }
 @font-face{font-family:'Cinzel';font-style:normal;font-weight:400 700;font-display:swap;src:url('/fonts/cinzel.woff2') format('woff2')}
@@ -84,6 +84,8 @@ h1,.kicker,.room-sub,.cta,.btn,button{font-family:'Cinzel',Georgia,serif}
 .cta,.btn,button{letter-spacing:.08em}
 body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(circle at 50% 48%,transparent 30%,rgba(4,5,7,.85) 100%)}
 #fog{backdrop-filter:brightness(.7) contrast(1.2);-webkit-backdrop-filter:brightness(.7) contrast(1.2)}
+body::before{content:'';position:fixed;inset:-50%;width:200%;height:200%;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");animation:grain .5s steps(1) infinite;pointer-events:none;z-index:999;mix-blend-mode:overlay}
+@keyframes grain{0%,100%{transform:translate(0)}10%{transform:translate(-5%,-10%)}20%{transform:translate(-15%,5%)}30%{transform:translate(7%,-25%)}40%{transform:translate(-5%,25%)}50%{transform:translate(-15%,10%)}60%{transform:translate(15%,0)}70%{transform:translate(0,15%)}80%{transform:translate(3%,35%)}90%{transform:translate(-10%,10%)}}
 </style>
 <meta property="og:title" content="The Wrecked Manor — Every 404 Is A Room">
 <meta property="og:description" content="An interactive haunted manor where broken links become explorable rooms. Wipe the glass. Push the door.">
@@ -240,7 +242,7 @@ $('visitCopy').textContent=[
 ][stage];
 
 /* Starts silent until clicked; visible mute button + M key */
-var ac,master,noiseBuf,soundOn=false;
+var ac,master,noiseBuf,droneOsc,soundOn=false;
 function initAudio(){
   if(ac)return;
   var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -249,7 +251,7 @@ function initAudio(){
   var b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);
   for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;noiseBuf=b;
   var o1=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),dg=ac.createGain();
-  o1.frequency.value=42;o2.type='sine';o2.frequency.value=44.2;
+  o1.frequency.value=42;droneOsc=o1;o2.type='sine';o2.frequency.value=44.2;
   lp.type='lowpass';lp.frequency.value=90;dg.gain.value=.2;
   o1.connect(dg);o2.connect(lp);lp.connect(dg);dg.connect(master);o1.start();o2.start();
 }
@@ -270,6 +272,20 @@ function sfxCreak(){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.linearRampToValueAtTime(0,t+.4);
   s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+.42);
 }
+var lastTap=0;
+function sfxTap(){
+  if(!soundOn||!ac)return;
+  var n=Date.now();if(n-lastTap<70)return;lastTap=n;
+  var t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noiseBuf;f.type='bandpass';f.Q.value=8;
+  f.frequency.setValueAtTime(1200,t);f.frequency.exponentialRampToValueAtTime(300,t+.15);
+  g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);
+  s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+.16);
+}
+addEventListener('click',function(e){
+  var el=e.target&&e.target.closest&&e.target.closest('button,.btn');
+  if(el&&el.id!=='sndBtn')sfxTap();
+},true);
 $('sndBtn').onclick=toggleSound;
 
 var cv=$('viewport'),cx=cv.getContext('2d'),fog=$('fog'),fx=fog.getContext('2d');
@@ -356,6 +372,7 @@ $('enterHouseBtn').onclick=enterHouse;
 
 function goRoom(roomId,silent){
   curRoom=roomId;
+  if(ac&&droneOsc){var df={foyer:42,attic:68,basement:30}[roomId]||42;droneOsc.frequency.setTargetAtTime(df,ac.currentTime,.5)}
   if(!silent){sfxCreak();fadeAlpha=.85}
   var rm=CFG.rooms[roomId];
   $('roomSub').textContent=rm.name;
@@ -414,7 +431,7 @@ function drawFallbackScene(mood,now){
 
 function loop(now){
   smx+=((mx||W*.5)-smx)*.08;smy+=((my||H*.48)-smy)*.08;
-  var breathe=reduce?1.05:(1.05+Math.sin(now*.0006)*.01);
+  var breathe=reduce?1.05:(1.05+Math.sin(now*.0004)*.015+Math.sin(now*.0011)*.005);
   cx.fillStyle='#030406';cx.fillRect(0,0,W,H);
 
   if(!inside){
