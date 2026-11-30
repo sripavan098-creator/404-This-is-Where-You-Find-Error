@@ -26,5 +26,5 @@ const ROOMS = {
 
 function getRoomImage(path) {
   const key = Object.keys(ROOMS).find(k => path !== '/' && path.startsWith(k)) || '_default';
-  return './images/' + ROOMS[key] + '.jpg';
+  return './images/' + ROOMS[key] + '.webp';
 }
