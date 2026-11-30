@@ -434,6 +434,78 @@ function morse(){
   });
   o.stop(t+.1);
 }
+/* 40 procedural sounds. Console: window.__sound('name') or ?sound=name.
+   Names: wind, windGust, doorSlam, doorCreak, chain, footsteps, floorCreak, musicBox, riser, breath,
+   gasp, giggle, clockTick, clockChime, drip, dripEcho, radioVoice, radioLock, paper, match,
+   candleBlow, crow, owl, howl, lockClick, keys, mirrorCrack, glassCrack, woodKnock, metalClang,
+   splash, rat, bat, thunderFar, thunderNear, heartSlow, heartFast, whisperL, whisperR, silenceDrop */
+function tone(f,dur,type,vol,pan,to){
+  if(!soundOn||!ac)return;
+  var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),p=null;
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.08,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);
+  if(ac.createStereoPanner){p=ac.createStereoPanner();p.pan.value=pan||0;g.connect(p);p.connect(master)}else g.connect(master);
+  o.start(t);o.stop(t+dur+.02);
+}
+function noise(dur,type,freq,q,vol,pan,to){
+  if(!soundOn||!ac)return;
+  var t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),p=null;
+  s.buffer=noiseBuf;f.type=type||'bandpass';f.frequency.setValueAtTime(freq||800,t);if(to)f.frequency.exponentialRampToValueAtTime(to,t+dur);f.Q.value=q||1;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.08,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(f);f.connect(g);
+  if(ac.createStereoPanner){p=ac.createStereoPanner();p.pan.value=pan||0;g.connect(p);p.connect(master)}else g.connect(master);
+  s.start(t);s.stop(t+dur+.02);
+}
+function sWind(){noise(3.4,'lowpass',420,1,.05,-.3,140)}
+function sWindGust(){noise(2.2,'bandpass',700,2,.09,.4,240)}
+function sDoorSlam(){tone(58,.5,'sine',.3,0,32);noise(.45,'lowpass',300,1,.25,0,80)}
+function sDoorCreak(){tone(180,.9,'sawtooth',.05,-.2,90);noise(.9,'bandpass',420,12,.06,-.2,180)}
+function sChain(){for(var i=0;i<7;i++)(function(k){setTimeout(function(){noise(.08,'highpass',2600,2,.08,(Math.random()-.5)*1.4)},k*55)})(i)}
+function sFootsteps(){[0,420,900].forEach(function(d,i){setTimeout(function(){tone(62,.18,'sine',.12,(i%2?-.5:.5),40);noise(.12,'lowpass',260,1,.06,(i%2?-.5:.5))},d)})}
+function sFloorCreak(){tone(140,.7,'sawtooth',.045,.2,70)}
+function sMusicBox(){[523.25,659.25,783.99,659.25,587.33,493.88].forEach(function(f,i){setTimeout(function(){tone(f,.7,'triangle',.05,(i%2?-.3:.3),f*.985)},i*260)})}
+function sRiser(){noise(1.2,'bandpass',300,3,.12,0,2400);tone(90,1.2,'sawtooth',.06,0,220)}
+function sBreath(){noise(1.5,'bandpass',600,3,.05,.3,300)}
+function sGasp(){noise(.35,'bandpass',1100,4,.14,0,400)}
+function sGiggle(){[880,990,880].forEach(function(f,i){setTimeout(function(){tone(f,.16,'triangle',.05,(i-1)*.4)},i*130)})}
+function sClockTick(){tone(1800,.04,'square',.03,.2)}
+function sClockChime(){[440,554.37,659.25].forEach(function(f,i){setTimeout(function(){tone(f,1.6,'sine',.05,0)},i*380)})}
+function sDrip(){tone(1200,.16,'sine',.07,-.2,420)}
+function sDripEcho(){tone(900,.2,'sine',.06,0,300);setTimeout(function(){tone(760,.3,'sine',.04,.3,240)},180)}
+function sRadioVoice(){noise(.9,'bandpass',900,8,.05,0,1600);tone(160,.8,'square',.03,0,110)}
+function sRadioLock(){[660,880,1320].forEach(function(f,i){setTimeout(function(){tone(f,.3,'sine',.07,0)},i*120)})}
+function sPaper(){noise(.4,'highpass',2200,1,.05,-.2,800)}
+function sMatch(){noise(.18,'highpass',3000,1,.12,0,1200);tone(300,.12,'sawtooth',.04,0,120)}
+function sCandleBlow(){noise(.5,'lowpass',500,1,.07,.2,120)}
+function sCrow(){tone(420,.28,'sawtooth',.06,-.4,220);setTimeout(function(){tone(380,.24,'sawtooth',.05,-.4,200)},330)}
+function sOwl(){tone(340,.35,'sine',.07,.4,300);setTimeout(function(){tone(300,.5,'sine',.06,.4,260)},480)}
+function sHowl(){tone(300,1.8,'sine',.05,-.3,520);tone(304,1.8,'sine',.04,-.3,500)}
+function sLockClick(){noise(.07,'highpass',2400,1,.12,0);tone(220,.08,'square',.05,0)}
+function sKeys(){for(var i=0;i<5;i++)setTimeout(function(){noise(.06,'highpass',3200,2,.06,(Math.random()-.5))},i*70)}
+function sMirrorCrack(){noise(.25,'highpass',3200,1,.16,0);tone(2400,.2,'square',.04,0,900)}
+function sGlassCrack(){noise(.18,'highpass',4200,1,.14,.2);tone(3000,.15,'square',.03,.2,1200)}
+function sWoodKnock(){tone(180,.14,'sine',.16,0,90);noise(.1,'bandpass',500,3,.1,0)}
+function sMetalClang(){tone(720,1.1,'triangle',.08,0,180);tone(1080,1.1,'sine',.05,0,240)}
+function sSplash(){noise(.55,'lowpass',1400,1,.12,0,300)}
+function sRat(){tone(2400,.1,'square',.04,-.3,3200)}
+function sBat(){for(var i=0;i<6;i++)(function(k){setTimeout(function(){noise(.05,'highpass',4000,2,.04,(Math.random()-.5)*1.6)},k*60)})(i)}
+function sThunderFar(){noise(3.2,'lowpass',160,1,.18,-.2,40)}
+function sThunderNear(){noise(2.6,'lowpass',260,1,.5,0,35);tone(70,1.2,'sawtooth',.08,0,30)}
+function sHeartSlow(){tone(55,.2,'sine',.12,0,38);setTimeout(function(){tone(50,.18,'sine',.09,0,36)},240)}
+function sHeartFast(){tone(60,.14,'sine',.14,0,42);setTimeout(function(){tone(54,.12,'sine',.1,0,38)},150)}
+function sWhisperL(){sfxWhisper(-.85)}
+function sWhisperR(){sfxWhisper(.85)}
+function sSilenceDrop(){
+  if(!soundOn||!ac)return;
+  try{master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(.03,ac.currentTime,.3)}catch(e){}
+  setTimeout(function(){if(soundOn&&ac){try{master.gain.setTargetAtTime(.55,ac.currentTime,.3)}catch(e){}}},1200);
+}
+var SND={wind:sWind,windGust:sWindGust,doorSlam:sDoorSlam,doorCreak:sDoorCreak,chain:sChain,footsteps:sFootsteps,floorCreak:sFloorCreak,musicBox:sMusicBox,riser:sRiser,breath:sBreath,gasp:sGasp,giggle:sGiggle,clockTick:sClockTick,clockChime:sClockChime,drip:sDrip,dripEcho:sDripEcho,radioVoice:sRadioVoice,radioLock:sRadioLock,paper:sPaper,match:sMatch,candleBlow:sCandleBlow,crow:sCrow,owl:sOwl,howl:sHowl,lockClick:sLockClick,keys:sKeys,mirrorCrack:sMirrorCrack,glassCrack:sGlassCrack,woodKnock:sWoodKnock,metalClang:sMetalClang,splash:sSplash,rat:sRat,bat:sBat,thunderFar:sThunderFar,thunderNear:sThunderNear,heartSlow:sHeartSlow,heartFast:sHeartFast,whisperL:sWhisperL,whisperR:sWhisperR,silenceDrop:sSilenceDrop};
+window.__sound=function(n){var f=SND[n];if(f)f()};
+window.__soundList=Object.keys(SND);
+var lastAmbient=0;
+try{var demoSound=new URLSearchParams(location.search).get('sound');if(demoSound)setTimeout(function(){window.__sound(demoSound)},2000)}catch(e){}
 addEventListener('click',function(e){
   var el=e.target&&e.target.closest&&e.target.closest('button,.btn');
   if(el&&el.id!=='sndBtn')sfxTap();
@@ -542,6 +614,7 @@ $('enterHouseBtn').onclick=enterHouse;
 function goRoom(roomId,silent){
   curRoom=roomId;roomsVisited[roomId]=1;updateProgress();
   if(ac&&droneOsc){var df={foyer:42,attic:68,basement:30}[roomId]||42;droneOsc.frequency.setTargetAtTime(df,ac.currentTime,.5)}
+  if(soundOn){if(roomId==='attic')SND.radioVoice();else if(roomId==='basement')SND.dripEcho();else SND.floorCreak()}
   if(!silent){sfxCreak();fadeAlpha=.85;if(!calm&&!reduce)triggerGlitch(.6)}
   var rm=CFG.rooms[roomId];
   $('roomSub').textContent=rm.name;
@@ -560,7 +633,7 @@ function goRoom(roomId,silent){
       else if(h.type==='dial'){openDial();return}
       else if(h.route){
         if(!foundRoutes[h.route.p]){foundRoutes[h.route.p]=h.route;sfxCreak();if(!calm&&!reduce)triggerGlitch(.9);renderPocket()}
-        if(h.mirror&&!mirrorDone&&!reduce&&!calm){mirrorDone=true;mirrorGhost.active=true;mirrorGhost.t=0;flashOnce();sfxSting();vibrate(40)}
+        if(h.mirror&&!mirrorDone&&!reduce&&!calm){mirrorDone=true;mirrorGhost.active=true;mirrorGhost.t=0;flashOnce();sfxSting();SND.mirrorCrack();vibrate(40)}
         $('storyLine').textContent=h.reveal;say(h.reveal);goRoom(roomId,true);
       }
     };
@@ -822,6 +895,7 @@ function loop(now){
   var breathe=reduce?1.05:(1.05+Math.sin(now*.0004)*.015+Math.sin(now*.0011)*.005);
   var s=Math.min(W,H);
   director(now,dt);
+  if(soundOn&&!document.hidden&&now-lastAmbient>9000){lastAmbient=now;var amb=['wind','windGust','drip','clockTick','crow','owl','floorCreak','musicBox'];SND[amb[Math.floor(Math.random()*amb.length)]]()}
   cx.fillStyle='#030406';cx.fillRect(0,0,W,H);
 
   if(!inside){
@@ -1014,7 +1088,7 @@ function updateDial(){
     $('transcript').hidden=false;
     say('Signal locked at 40.40 MHz. About the manor unlocked.');
     if(!calm&&!reduce)triggerGlitch(.7);
-    morse();
+    morse();SND.radioLock();
     setTimeout(function(){sfxWhisper(0)},900);
   }
 }
