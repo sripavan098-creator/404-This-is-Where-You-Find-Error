@@ -74,11 +74,10 @@ input{flex:1;min-height:42px;padding:8px 12px;background:#0e1118;color:var(--bon
   #fog,#intro,.node,button,.btn{transition:none}
 }
 </style>
-  <link rel="stylesheet" href="/manor.css">
-  <script src="/config.js" defer></script>
-  <script src="/audio.js" defer></script>
-  <script src="/atlas.js" defer></script>
-  <script src="/main.js" defer></script>
+<meta property="og:title" content="The Wrecked Manor — Every 404 Is A Room">
+<meta property="og:description" content="An interactive haunted manor where broken links become explorable rooms. Wipe the glass. Push the door.">
+<meta property="og:image" content="https://404-this-is-where-you-find-error.vercel.app/images/manor-exterior.webp">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <div id="live" class="sr" role="status"></div>
@@ -152,12 +151,12 @@ input{flex:1;min-height:42px;padding:8px 12px;background:#0e1118;color:var(--bon
 
 /* Optional images in /assets/ if placed in repo; falls back cleanly to moody canvas art */
 var CFG={
-  exteriorImg:'/assets/mansion-exterior.png',
+  exteriorImg:'/images/manor-exterior.webp',
   rooms:{
     foyer:{
       id:'foyer',
       name:'1st Floor · Grand Entry & Mirror Hall',
-      img:'/assets/mirror-hall.png',
+      img:'/images/hallway.webp',
       mood:'#121820',
       ambient:'Candlelight flickers down the corridor. Stairs rise toward the attic radio room and drop toward the cellar.',
       hotspots:[
@@ -172,7 +171,7 @@ var CFG={
     attic:{
       id:'attic',
       name:'3rd Floor · Attic Broadcast Room',
-      img:'/assets/attic-radio.png',
+      img:'/images/attic.webp',
       mood:'#0d131a',
       ambient:'Cold moonlight cuts through broken rafters onto a reel-to-reel deck tuned to 40.4 MHz.',
       hotspots:[
@@ -185,7 +184,7 @@ var CFG={
     basement:{
       id:'basement',
       name:'Sub-Level B1 · Flooded Archive Vault',
-      img:'/assets/basement-vault.png',
+      img:'/images/cellar.webp',
       mood:'#17090a',
       ambient:'Red emergency light reflects off still dark water and rusted tape shelves.',
       hotspots:[
