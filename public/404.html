@@ -69,10 +69,21 @@ input{flex:1;min-height:42px;padding:8px 12px;background:#0e1118;color:var(--bon
 #noteList{list-style:none;margin:10px 0 0;padding:0;max-height:150px;overflow-y:auto;font-size:14px;color:var(--dim)}
 #noteList li{padding:7px 0;border-bottom:1px solid #1b1f27}
 
+@media(max-width:420px){
+  #hud{padding:10px 12px}
+  .actions{gap:6px}
+  button,.btn{padding:9px 11px}
+  .node{max-width:46vw;white-space:normal;text-align:center;line-height:1.25;font-size:11px;padding:8px 10px}
+}
 @media(prefers-reduced-motion:reduce){
   .dot,.node.clue::before{animation:none}
   #fog,#intro,.node,button,.btn{transition:none}
 }
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:400 700;font-display:swap;src:url('/fonts/cinzel.woff2') format('woff2')}
+h1,.kicker,.room-sub,.cta,.btn,button{font-family:'Cinzel',Georgia,serif}
+.cta,.btn,button{letter-spacing:.08em}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(circle at 50% 48%,transparent 30%,rgba(4,5,7,.85) 100%)}
+#fog{backdrop-filter:brightness(.7) contrast(1.2);-webkit-backdrop-filter:brightness(.7) contrast(1.2)}
 </style>
 <meta property="og:title" content="The Wrecked Manor — Every 404 Is A Room">
 <meta property="og:description" content="An interactive haunted manor where broken links become explorable rooms. Wipe the glass. Push the door.">
@@ -321,7 +332,12 @@ fog.addEventListener('keydown',function(e){
   trackPointer(mx,my);
 });
 $('wipeBtn').onclick=function(){wipeAt(W*.5,H*.45,Math.max(W,H),false);sfxCreak()};
-$('backBtn').onclick=function(){history.length>1?history.back():location.href='/'};
+$('backBtn').onclick=function(){
+  try{
+    if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return;}
+  }catch(e){}
+  location.href='/';
+};
 
 function enterHouse(){
   if(inside)return;
@@ -474,14 +490,4 @@ requestAnimationFrame(loop);
 })();
 </script>
 </body>
-</html><style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap');
-body { font-family: 'Cinzel', Georgia, serif !important; }
-#viewport::after {
-  content:''; position:fixed; inset:0; pointer-events:none; z-index:6;
-  background: radial-gradient(circle at 50% 48%, transparent 30%, rgba(4,5,7,0.85) 100%);
-}
-#fog { backdrop-filter: brightness(0.7) contrast(1.2); }
-.cta, .btn { font-family: 'Cinzel', ui-monospace, monospace !important; letter-spacing: 0.08em; }
-h1 { font-family: 'Cinzel', Georgia, serif !important; }
-</style>
+</html>

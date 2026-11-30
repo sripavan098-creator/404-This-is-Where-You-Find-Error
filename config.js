@@ -24,7 +24,9 @@ const ROOMS = {
   '_default': 'hallway'
 };
 
-function getRoomImage(path) {
-  const key = Object.keys(ROOMS).find(k => path !== '/' && path.startsWith(k)) || '_default';
-  return '/images/' + ROOMS[key] + '.webp';
+export function getRoomImage(pathname) {
+  const p = (pathname || '/').replace(/\/+$/, '') || '/';
+  if (p === '/') return '/images/' + ROOMS['/'] + '.webp';
+  const key = Object.keys(ROOMS).find(k => k !== '/' && k !== '_default' && (p === k || p.startsWith(k + '/')));
+  return '/images/' + ROOMS[key || '_default'] + '.webp';
 }

@@ -1,4 +1,4 @@
-import { CFG } from './config.js';
+import { CFG, getRoomImage } from './config.js';
 import { createAudio } from './audio.js';
 import { createAtlas, clean, rude } from './atlas.js';
 
