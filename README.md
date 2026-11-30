@@ -25,6 +25,9 @@
   cellar 30 Hz) so moving through the house feels physical
 - **Tactile Feedback**: Filtered noise taps on every button and hotspot
 - **Cinematic Polish**: Animated film grain, dual-sine breathing, and a flashlight vignette
+- **Adaptive Haunting**: A faint figure drifts toward the cursor when ignored and retreats when watched
+- **Glitch + Heartbeat**: Distortion and a low heartbeat fire when the figure gets close
+- **Reduce Scares**: One visible switch disables the ghost, glitches, and heartbeat
 - **The Atlas of Nowhere**: XSS-sanitized guestbook stored on this device
 - **Recovered Routes**: Clues unlock real working links back into the site
 - **Zero Framework**: Pure vanilla JS/CSS/canvas for maximum performance

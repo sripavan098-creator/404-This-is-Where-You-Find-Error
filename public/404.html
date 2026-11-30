@@ -23,6 +23,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--bone);font:16px/
 #viewport,#fog{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #fog{z-index:4;transition:opacity 1s ease}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at 50% 48%,transparent 38%,rgba(0,0,0,.9) 100%)}
+#redMoon{position:fixed;top:-10%;right:-10%;width:40vw;height:40vw;background:radial-gradient(circle,rgba(180,20,20,.45) 0%,transparent 70%);filter:blur(40px);pointer-events:none;z-index:3;mix-blend-mode:screen;animation:moonPulse 8s ease-in-out infinite alternate}
+@keyframes moonPulse{0%{opacity:.18;transform:scale(1)}100%{opacity:.42;transform:scale(1.05)}}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:25;background:radial-gradient(circle,rgba(255,45,35,.28),rgba(0,0,0,.95));opacity:0;transition:opacity .15s}
 
 #hud{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:max(14px,env(safe-area-inset-top)) 20px 12px;pointer-events:none;background:linear-gradient(rgba(4,5,7,.9),transparent)}
@@ -108,6 +110,7 @@ body::before{content:'';position:fixed;inset:-50%;width:200%;height:200%;backgro
 <canvas id="viewport" aria-hidden="true"></canvas>
 <canvas id="fog" tabindex="0" role="group" aria-label="Frosted windowpane over the wrecked manor. Drag, swipe, or use arrow keys to wipe the glass."></canvas>
 <div id="vignette" aria-hidden="true"></div>
+<div id="redMoon" aria-hidden="true"></div>
 
 <header id="hud">
   <div>
@@ -116,6 +119,7 @@ body::before{content:'';position:fixed;inset:-50%;width:200%;height:200%;backgro
   </div>
   <div class="actions">
     <button id="sndBtn" type="button" aria-pressed="false">Sound: off (M)</button>
+    <button id="calmBtn" type="button" aria-pressed="false" title="Reduce scares">Reduce Scares</button>
     <button id="guestBtn" type="button" hidden>Wall Carvings (<span id="noteCount">2</span>)</button>
     <a class="btn" href="/">Exit to Home ↗</a>
   </div>
@@ -311,15 +315,41 @@ function sfxThunder(){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+2.4);
   s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+2.5);
 }
+function sfxWhisper(){
+  if(!soundOn||!ac)return;var t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noiseBuf;f.type='bandpass';f.Q.value=12;
+  f.frequency.setValueAtTime(600,t);f.frequency.linearRampToValueAtTime(1200,t+.8);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.2);g.gain.exponentialRampToValueAtTime(.001,t+1.2);
+  s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+1.3);
+}
+function sfxHeartbeat(){
+  if(!soundOn||!ac)return;var t=ac.currentTime;
+  [0,.22].forEach(function(d,i){
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.setValueAtTime(55,t+d);o.frequency.exponentialRampToValueAtTime(38,t+d+.12);
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(i?.12:.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.18);
+    o.connect(g);g.connect(master);o.start(t+d);o.stop(t+d+.2);
+  });
+}
+function triggerGlitch(v){glitchIntensity=v;glitchFrames=12+Math.floor(Math.random()*8)}
 addEventListener('click',function(e){
   var el=e.target&&e.target.closest&&e.target.closest('button,.btn');
   if(el&&el.id!=='sndBtn')sfxTap();
 },true);
 $('sndBtn').onclick=toggleSound;
+var calmBtn=$('calmBtn');
+if(calm){calmBtn.textContent='Scares: reduced';calmBtn.setAttribute('aria-pressed','true')}
+calmBtn.onclick=function(){
+  calm=!calm;try{localStorage.setItem('manor_calm',calm?'1':'0')}catch(e){}
+  calmBtn.textContent=calm?'Scares: reduced':'Reduce Scares';calmBtn.setAttribute('aria-pressed',calm);
+  if(calm){ghost.opacity=0;glitchFrames=0;glitchIntensity=0}
+};
 
 var cv=$('viewport'),cx=cv.getContext('2d'),fog=$('fog'),fx=fog.getContext('2d');
 var W=0,H=0,dpr=1,R=110,GW=22,GH=12,cells=[],cleared=0,fogDone=false,lastPt=null;
 var xf={ox:0,oy:0,dw:1,dh:1};
+var ghost={x:0,y:0,tx:0,ty:0,opacity:0},glitchFrames=0,glitchIntensity=0,lastHeart=0;
+var calm=false;try{calm=localStorage.getItem('manor_calm')==='1'}catch(e){}
 var mx=0,my=0,smx=0,smy=0,drips=[],lightning=0,fadeAlpha=0;
 var inside=false,curRoom='foyer',foundRoutes={};
 
@@ -403,7 +433,7 @@ $('enterHouseBtn').onclick=enterHouse;
 function goRoom(roomId,silent){
   curRoom=roomId;
   if(ac&&droneOsc){var df={foyer:42,attic:68,basement:30}[roomId]||42;droneOsc.frequency.setTargetAtTime(df,ac.currentTime,.5)}
-  if(!silent){sfxCreak();fadeAlpha=.85}
+  if(!silent){sfxCreak();fadeAlpha=.85;if(!calm)triggerGlitch(.6)}
   var rm=CFG.rooms[roomId];
   $('roomSub').textContent=rm.name;
   $('storyLine').textContent=rm.ambient;
@@ -419,7 +449,7 @@ function goRoom(roomId,silent){
     b.onclick=function(){
       if(h.type==='move'){$('storyLine').textContent=h.reveal;goRoom(h.target,false)}
       else if(h.route){
-        if(!foundRoutes[h.route.p]){foundRoutes[h.route.p]=h.route;sfxCreak();renderPocket()}
+        if(!foundRoutes[h.route.p]){foundRoutes[h.route.p]=h.route;sfxCreak();if(!calm)triggerGlitch(.9);renderPocket()}
         $('storyLine').textContent=h.reveal;say(h.reveal);goRoom(roomId,true);
       }
     };
@@ -492,6 +522,19 @@ function loop(now){
         cx.fillRect(wx-ss*.7+sw,wy+ss*.2,ss*1.4,ss*1.2);}
     }
     if(!reduce&&Math.random()<.005){lightning=4;if(soundOn)setTimeout(sfxThunder,400+Math.random()*1500)}
+    if(!reduce&&!calm&&stage>=2&&!document.hidden){
+      var tmx=mx||W*.5,tmy=my||H*.5,gd=Math.hypot(tmx-ghost.x,tmy-ghost.y);
+      if(gd>260){ghost.tx+=(tmx-ghost.tx)*.002;ghost.ty+=(tmy-ghost.ty)*.002}
+      else{ghost.tx+=(W-ghost.tx)*.01;ghost.ty+=(H*.2-ghost.ty)*.01}
+      ghost.x+=(ghost.tx-ghost.x)*.03;ghost.y+=(ghost.ty-ghost.y)*.03;
+      var go=Math.min(.14,(stage-1)*.05)+Math.sin(now*.001)*.03;ghost.opacity=go;
+      var gs=Math.min(W,H)/800;
+      cx.save();cx.globalAlpha=go;cx.shadowColor='rgba(200,200,220,.5)';cx.shadowBlur=20;cx.fillStyle='#c8c8dc';
+      cx.beginPath();cx.arc(ghost.x,ghost.y-30*gs,12*gs,0,7);cx.fill();
+      cx.fillRect(ghost.x-8*gs,ghost.y-18*gs,16*gs,40*gs);cx.restore();
+      if(gd<150&&Math.random()<.01){triggerGlitch(.8);if(soundOn)sfxWhisper()}
+      if(gd<220&&soundOn&&now-lastHeart>1200){lastHeart=now;sfxHeartbeat()}
+    }
     if(lightning>0){cx.fillStyle='rgba(210,225,245,'+(lightning*.03)+')';cx.fillRect(0,0,W,H);lightning--}
     for(var i=0;i<drips.length;i++){
       var d=drips[i];
@@ -500,6 +543,8 @@ function loop(now){
       dg.addColorStop(0,'rgba(110,5,5,0)');dg.addColorStop(.7,'rgba(160,10,10,.6)');dg.addColorStop(1,'rgba(255,50,42,.85)');
       cx.strokeStyle=dg;cx.lineWidth=d.w;cx.lineCap='round';
       cx.beginPath();cx.moveTo(d.x,d.y-d.len);cx.lineTo(d.x,d.y);cx.stroke();
+      cx.fillStyle='rgba(190,12,12,.72)';cx.beginPath();cx.arc(d.x,d.y,d.w*.9,0,7);cx.fill();
+      cx.fillStyle='rgba(255,120,120,.28)';cx.beginPath();cx.arc(d.x-d.w*.3,d.y-d.w*.3,d.w*.35,0,7);cx.fill();
     }
   }else{
     var rm=CFG.rooms[curRoom],im=getImg(rm.img);
@@ -512,6 +557,17 @@ function loop(now){
     placeNodes();
   }
 
+  if(glitchFrames>0&&!reduce&&!calm){
+    var sliceH=H/(8+Math.random()*12);
+    for(var gy=0;gy<H;gy+=sliceH){
+      if(Math.random()<glitchIntensity*.4){
+        var off=(Math.random()-.5)*40*glitchIntensity;
+        cx.drawImage(cv,0,gy*dpr,cv.width,sliceH*dpr,off,gy,W,sliceH);
+      }
+    }
+    if(glitchIntensity>.7){cx.globalCompositeOperation='screen';cx.fillStyle='rgba(255,0,0,.08)';cx.fillRect(glitchIntensity*5,0,W,H);cx.fillStyle='rgba(0,0,255,.08)';cx.fillRect(-glitchIntensity*5,0,W,H);cx.globalCompositeOperation='source-over'}
+    glitchFrames--;glitchIntensity*=.85;
+  }
   if(fadeAlpha>0){cx.fillStyle='rgba(3,4,6,'+fadeAlpha+')';cx.fillRect(0,0,W,H);fadeAlpha=Math.max(0,fadeAlpha-.04)}
   requestAnimationFrame(loop);
 }
@@ -554,6 +610,7 @@ function resize(){
   var prevW=W;
   dpr=Math.min(devicePixelRatio||1,1.75);
   W=innerWidth;H=innerHeight;R=Math.min(W,H)*.13;
+  if(!ghost.x){ghost.x=ghost.tx=W*.78;ghost.y=ghost.ty=H*.28}
   [cv,fog].forEach(function(c){c.width=W*dpr;c.height=H*dpr});
   cx.setTransform(dpr,0,0,dpr,0,0);fx.setTransform(dpr,0,0,dpr,0,0);
   seedDrips();if(!fogDone&&!inside&&Math.abs(W-prevW)>100)paintFog();
