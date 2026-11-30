@@ -83,8 +83,12 @@ body.stage3{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/200
 #ending p{max-width:34em;padding:0 20px}
 body.ended #redMoon{opacity:0}
 body.ended #hud .btn{border-color:#ffd27f;box-shadow:0 0 24px rgba(255,210,127,.35)}
+#gameLayer{position:fixed;inset:0;z-index:11;pointer-events:none}
+.eye-node{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid rgba(220,228,240,.35);background:radial-gradient(circle at 50% 50%,rgba(235,240,250,.92),rgba(120,130,150,.18) 58%,transparent 70%);box-shadow:0 0 20px rgba(220,228,240,.4);pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);animation:eyePulse 2.4s infinite}
+.eye-node::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#050607}
+@keyframes eyePulse{50%{opacity:.4;transform:translate(-50%,-50%) scale(.88)}}
 @media(prefers-reduced-motion:reduce){
-  #redMoon{animation:none}
+  #redMoon{animation:none}.eye-node{animation:none}
   .dot,.node.clue::before,body::before{animation:none}
   #fog,#intro,.node,button,.btn{transition:none}
 }
@@ -144,6 +148,7 @@ body::before{content:'';position:fixed;inset:-50%;width:200%;height:200%;backgro
 </section>
 
 <div id="spatialLayer" hidden></div>
+<div id="gameLayer" aria-hidden="true"></div>
 
 <footer id="bottomDock" hidden>
   <p id="storyLine"></p>
@@ -345,7 +350,7 @@ function initAudio(){
   var rg=ac.createGain();rg.gain.value=.07;
   rn.connect(hp);hp.connect(lp2);lp2.connect(rg);rg.connect(master);rn.start();
   var ns=ac.createBufferSource();ns.buffer=noiseBuf;ns.loop=true;
-  var sh=ac.createBiquadFilter();sh.type='highpass';sh.frequency.value=1200;
+  var sh=ac.createBiquadFilter();sh.type='bandpass';sh.frequency.value=850;sh.Q.value=.6;
   staticG=ac.createGain();staticG.gain.value=0;
   ns.connect(sh);sh.connect(staticG);staticG.connect(master);ns.start();
 }
@@ -353,7 +358,7 @@ function toggleSound(){
   initAudio();if(!ac)return;
   if(ac.state==='suspended')ac.resume();
   soundOn=!soundOn;
-  master.gain.setTargetAtTime(soundOn?.55:0,ac.currentTime,.08);
+  master.gain.setTargetAtTime(soundOn?.42:0,ac.currentTime,.08);
   $('sndBtn').textContent='Sound: '+(soundOn?'on':'off')+' (M)';
   $('sndBtn').setAttribute('aria-pressed',soundOn);
   if(soundOn)sfxCreak();
@@ -363,7 +368,7 @@ function sfxCreak(){
   var t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
   s.buffer=noiseBuf;f.type='bandpass';f.Q.value=14;
   f.frequency.setValueAtTime(180,t);f.frequency.linearRampToValueAtTime(480,t+.35);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.linearRampToValueAtTime(0,t+.4);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.12);g.gain.linearRampToValueAtTime(0,t+.4);
   s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+.42);
 }
 var lastTap=0;
@@ -373,13 +378,13 @@ function sfxTap(){
   var t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
   s.buffer=noiseBuf;f.type='bandpass';f.Q.value=8;
   f.frequency.setValueAtTime(1200,t);f.frequency.exponentialRampToValueAtTime(300,t+.15);
-  g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);
+  g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);
   s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+.16);
 }
 function sfxThunder(){
   if(!soundOn||!ac)return;var t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
   s.buffer=noiseBuf;f.type='lowpass';f.frequency.setValueAtTime(220,t);f.frequency.exponentialRampToValueAtTime(40,t+2.2);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+2.4);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.45,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+2.4);
   s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+2.5);
 }
 function sfxWhisper(pan){
@@ -390,7 +395,7 @@ function sfxWhisper(pan){
     s.buffer=noiseBuf;f.type='bandpass';f.Q.value=10;
     var st=t+i*.16;
     f.frequency.setValueAtTime(500+Math.random()*500,st);f.frequency.linearRampToValueAtTime(1300,st+.12);
-    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.05,st+.03);g.gain.exponentialRampToValueAtTime(.001,st+.14);
+    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.028,st+.03);g.gain.exponentialRampToValueAtTime(.001,st+.14);
     s.connect(f);f.connect(g);
     if(ac.createStereoPanner){p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan||0));g.connect(p);p.connect(master)}else g.connect(master);
     s.start(st);s.stop(st+.15);
@@ -401,7 +406,7 @@ function sfxHeartbeat(){
   [0,.22].forEach(function(d,i){
     var o=ac.createOscillator(),g=ac.createGain();
     o.type='sine';o.frequency.setValueAtTime(55,t+d);o.frequency.exponentialRampToValueAtTime(38,t+d+.12);
-    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(i?.12:.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.18);
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(i?.07:.11,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.18);
     o.connect(g);g.connect(master);o.start(t+d);o.stop(t+d+.2);
   });
 }
@@ -410,7 +415,7 @@ function sfxKnock(){
   [0,.35,.7].forEach(function(d){
     var o=ac.createOscillator(),g=ac.createGain();
     o.type='sine';o.frequency.setValueAtTime(70,t+d);o.frequency.exponentialRampToValueAtTime(38,t+d+.16);
-    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.22,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.22);
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.13,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.22);
     o.connect(g);g.connect(master);o.start(t+d);o.stop(t+d+.25);
   });
 }
@@ -418,11 +423,11 @@ function sfxSting(){
   if(!soundOn||!ac)return;var t=ac.currentTime;
   var o=ac.createOscillator(),g=ac.createGain();
   o.type='sawtooth';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.5);
-  g.gain.setValueAtTime(.28,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);
+  g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);
   o.connect(g);g.connect(master);o.start(t);o.stop(t+.62);
   var s=ac.createBufferSource(),f=ac.createBiquadFilter(),ng=ac.createGain();
   s.buffer=noiseBuf;f.type='bandpass';f.frequency.value=1800;
-  ng.gain.setValueAtTime(.2,t);ng.gain.exponentialRampToValueAtTime(.001,t+.25);
+  ng.gain.setValueAtTime(.09,t);ng.gain.exponentialRampToValueAtTime(.001,t+.25);
   s.connect(f);f.connect(ng);ng.connect(master);s.start(t);s.stop(t+.26);
 }
 function morse(){
@@ -430,7 +435,7 @@ function morse(){
   o.frequency.value=620;g.gain.value=0;o.connect(g);g.connect(master);o.start(t);
   '....- ----- ....-'.split('').forEach(function(c){
     if(c===' '){t+=.2;return}var d=c==='.'?.08:.24;
-    g.gain.setValueAtTime(.25,t);g.gain.setValueAtTime(0,t+d);t+=d+.08;
+    g.gain.setValueAtTime(.07,t);g.gain.setValueAtTime(0,t+d);t+=d+.08;
   });
   o.stop(t+.1);
 }
@@ -473,8 +478,8 @@ function sClockTick(){tone(1800,.04,'square',.03,.2)}
 function sClockChime(){[440,554.37,659.25].forEach(function(f,i){setTimeout(function(){tone(f,1.6,'sine',.05,0)},i*380)})}
 function sDrip(){tone(1200,.16,'sine',.07,-.2,420)}
 function sDripEcho(){tone(900,.2,'sine',.06,0,300);setTimeout(function(){tone(760,.3,'sine',.04,.3,240)},180)}
-function sRadioVoice(){noise(.85,'bandpass',650,18,.014,0,950);tone(110,.7,'sine',.018,0,85);tone(220,.55,'triangle',.012,0,170)}
-function sRadioLock(){[660,880,1320].forEach(function(f,i){setTimeout(function(){tone(f,.3,'sine',.07,0)},i*120)})}
+function sRadioVoice(){noise(.85,'bandpass',650,18,.006,0,950);tone(110,.7,'sine',.008,0,85);tone(220,.55,'triangle',.005,0,170)}
+function sRadioLock(){[660,880,1320].forEach(function(f,i){setTimeout(function(){tone(f,.3,'sine',.022,0)},i*120)})}
 function sPaper(){noise(.4,'highpass',2200,1,.05,-.2,800)}
 function sMatch(){noise(.18,'highpass',3000,1,.12,0,1200);tone(300,.12,'sawtooth',.04,0,120)}
 function sCandleBlow(){noise(.5,'lowpass',500,1,.07,.2,120)}
@@ -499,7 +504,7 @@ function sWhisperR(){sfxWhisper(.85)}
 function sSilenceDrop(){
   if(!soundOn||!ac)return;
   try{master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(.03,ac.currentTime,.3)}catch(e){}
-  setTimeout(function(){if(soundOn&&ac){try{master.gain.setTargetAtTime(.55,ac.currentTime,.3)}catch(e){}}},1200);
+  setTimeout(function(){if(soundOn&&ac){try{master.gain.setTargetAtTime(.42,ac.currentTime,.3)}catch(e){}}},1200);
 }
 var SND={wind:sWind,windGust:sWindGust,doorSlam:sDoorSlam,doorCreak:sDoorCreak,chain:sChain,footsteps:sFootsteps,floorCreak:sFloorCreak,musicBox:sMusicBox,riser:sRiser,breath:sBreath,gasp:sGasp,giggle:sGiggle,clockTick:sClockTick,clockChime:sClockChime,drip:sDrip,dripEcho:sDripEcho,radioVoice:sRadioVoice,radioLock:sRadioLock,paper:sPaper,match:sMatch,candleBlow:sCandleBlow,crow:sCrow,owl:sOwl,howl:sHowl,lockClick:sLockClick,keys:sKeys,mirrorCrack:sMirrorCrack,glassCrack:sGlassCrack,woodKnock:sWoodKnock,metalClang:sMetalClang,splash:sSplash,rat:sRat,bat:sBat,thunderFar:sThunderFar,thunderNear:sThunderNear,heartSlow:sHeartSlow,heartFast:sHeartFast,whisperL:sWhisperL,whisperR:sWhisperR,silenceDrop:sSilenceDrop};
 window.__sound=function(n){var f=SND[n];if(f)f()};
@@ -612,7 +617,7 @@ function enterHouse(){
 $('enterHouseBtn').onclick=enterHouse;
 
 function goRoom(roomId,silent){
-  curRoom=roomId;roomsVisited[roomId]=1;updateProgress();
+  curRoom=roomId;roomsVisited[roomId]=1;updateProgress();clearEyes();eyeCaught=0;eyeTimer=0;
   if(ac&&droneOsc){var df={foyer:42,attic:68,basement:30}[roomId]||42;droneOsc.frequency.setTargetAtTime(df,ac.currentTime,.5)}
   if(soundOn){if(roomId==='attic')SND.radioVoice();else if(roomId==='basement')SND.dripEcho();else SND.floorCreak()}
   if(!silent){sfxCreak();fadeAlpha=.85;if(!calm&&!reduce)triggerGlitch(.6)}
@@ -726,7 +731,7 @@ function spawnCreeper(){
 var tension=0,lastBig=0,lastSmall=0,lastScareName='',startAt=0;
 var handprints=[],breathT=0,crackT=0,crackLines=null,fingers={active:false,t:0,i:0};
 var ghostCursor={active:false,x:0,y:0},portraitT=0,wallT=0,shadowT=0,waterLevel=0,dustSeed=null;
-var roomsVisited={},ending=false;
+var roomsVisited={},ending=false,eyeNode=null,eyeSpawn=0,eyeCaught=0,eyeTimer=0;
 function updateProgress(){
   var rooms=Object.keys(roomsVisited).length,clues=Object.keys(foundRoutes).length;
   var p=$('progress');if(p)p.textContent='Rooms '+rooms+'/3 · Clues '+clues+'/3 · Secrets 0/2';
@@ -753,6 +758,24 @@ var SCARES={
   wall:{big:false,minStage:1,rooms:['foyer','attic']},shadows:{big:false,minStage:1,rooms:['foyer','attic','basement']},
   water:{big:false,minStage:1,rooms:['basement']},dust:{big:false,minStage:1,rooms:['foyer','attic','basement']}
 };
+function clearEyes(){if(eyeNode){eyeNode.remove();eyeNode=null}}
+function spawnEye(now){
+  if(eyeNode)return;
+  var b=document.createElement('button');b.type='button';b.className='eye-node';
+  b.setAttribute('aria-label','A pale eye in the dark. Touch it before it blinks.');
+  b.style.left=(12+Math.random()*76)+'%';b.style.top=(18+Math.random()*60)+'%';
+  b.onclick=function(){
+    if(b!==eyeNode)return;clearEyes();eyeCaught++;eyeTimer=now;
+    sfxWhisper((Math.random()*2-1));SND.gasp();say('You caught an eye. '+eyeCaught+' of 3.');
+    if(eyeCaught>=3){eyeCaught=0;SND.mirrorCrack();if(!calm&&!reduce){triggerGlitch(.85);runScare(stage>=2?'creeper':'flicker',now)};$('storyLine').textContent='Three eyes banished. The room blinks first. Something deeper wakes.'}
+  };
+  $('gameLayer').appendChild(b);eyeNode=b;eyeSpawn=now;
+}
+function updateEyes(now){
+  if(!inside){clearEyes();return}
+  if(!eyeNode&&now-eyeTimer>3500){eyeTimer=now;spawnEye(now)}
+  else if(eyeNode&&now-eyeSpawn>6500){clearEyes();eyeTimer=now;sfxWhisper((Math.random()*2-1))}
+}
 function makeCrack(){
   var x0=W*.62,y0=H*.3,arr=[];
   for(var i=0;i<9;i++){
@@ -981,9 +1004,10 @@ function loop(now){
     dark.addColorStop(0,'rgba(0,0,0,.04)');dark.addColorStop(.62,'rgba(0,0,0,.55)');dark.addColorStop(1,'rgba(2,3,5,.92)');
     cx.fillStyle=dark;cx.fillRect(0,0,W,H);
     drawExtraInside(now,dt);
+    updateEyes(now);
 
     if(!reduce&&!ending&&!document.hidden){
-      if(now-lastWatcher>6500){lastWatcher=now;if(Math.random()<.6&&watchers.length<3)spawnWatcher(now)}
+      if(now-lastWatcher>5000){lastWatcher=now;if(Math.random()<.75&&watchers.length<3)spawnWatcher(now)}
       for(var wi=watchers.length-1;wi>=0;wi--){
         var w=watchers[wi],age=now-w.born;
         if(age>w.life){watchers.splice(wi,1);continue}
@@ -1008,7 +1032,7 @@ function loop(now){
     }else watchers.length=0;
 
     if(stage>=2&&!reduce&&!calm&&!document.hidden){
-      if(!creeper.active&&now-lastCreeper>11000){lastCreeper=now;if(Math.random()<.65)spawnCreeper()}
+      if(!creeper.active&&now-lastCreeper>8500){lastCreeper=now;if(Math.random()<.8)spawnCreeper()}
       if(creeper.active){
         creeper.x+=(creeper.side<0?1:-1)*.04*dt;
         var cd=Math.hypot((mx||-9999)-creeper.x,(my||-9999)-creeper.y);
@@ -1025,7 +1049,7 @@ function loop(now){
 
     if(!reduce&&!calm&&now-lastFlicker>6500){
       lastFlicker=now;
-      if(Math.random()<.18){blackout=7;sfxWhisper(Math.random()*2-1)}
+      if(Math.random()<.24){blackout=7;sfxWhisper(Math.random()*2-1)}
     }
     if(curRoom==='basement'&&!reduce&&!calm){
       if(Math.random()<.02)cellarFlicker=6;
@@ -1081,7 +1105,7 @@ function updateDial(){
   var state=locked?'LOCKED':d<.35?'a voice, far off...':'static';
   $('freqRead').textContent=f.toFixed(2)+' MHz · '+state;
   $('sigBar').style.width=Math.max(0,Math.min(100,(1-d/2)*100))+'%';
-  if(staticG&&ac)staticG.gain.setTargetAtTime(Math.min(.16,d*.22),ac.currentTime,.05);
+  if(staticG&&ac)staticG.gain.setTargetAtTime(Math.min(.035,d*.06),ac.currentTime,.05);
   if(locked&&!foundRoutes['/about/']){
     foundRoutes['/about/']={n:'About',p:'/about/'};renderPocket();
     $('dialHint').textContent='Signal locked. A route resolves: About the manor (/about/).';
