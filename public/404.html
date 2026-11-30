@@ -348,6 +348,8 @@ var CFG={
 
 var $=function(id){return document.getElementById(id)};
 var path='/';try{path=decodeURIComponent(location.pathname).replace(/\/+$/,'')||'/'}catch(e){path=location.pathname}
+var guest='';try{guest=(new URLSearchParams(location.search).get('name')||localStorage.getItem('manor_guest')||'').slice(0,40)}catch(e){}
+if(guest)try{localStorage.setItem('manor_guest',guest)}catch(e){}
 var shown=path.length>38?path.slice(0,35)+'…':path;
 $('badPath').textContent=shown;
 
@@ -402,11 +404,12 @@ var seenDoors=[];
 try{seenDoors=JSON.parse(localStorage.getItem('manor_doors'))||[]}catch(e){}
 if(seenDoors.indexOf(path)<0){seenDoors.push(path);try{localStorage.setItem('manor_doors',JSON.stringify(seenDoors.slice(-20)))}catch(e){}}
 if(seenDoors.length>1)copy+=' The manor has counted '+seenDoors.length+' different doors you have knocked on.';
+if(guest)copy+=' The walls spell your name: '+guest+'.';
 $('visitCopy').textContent=copy;
 if(stage>=3)document.body.classList.add('stage3');
 var baseTitle=document.title;
 var titleTimer=0;
-var startRoom=/^\/attic/.test(path)?'attic':/^\/cellar/.test(path)?'basement':'foyer';
+var startRoom=/^\/(attic|receiver)/.test(path)?'attic':/^\/(cellar|archive)/.test(path)?'basement':/^\/(chapel|confessional)/.test(path)?'chapel':/^\/(nursery|lullaby)/.test(path)?'nursery':'foyer';
 
 var cv=$('viewport'),cx=cv.getContext('2d'),fog=$('fog'),fx=fog.getContext('2d');
 var W=0,H=0,dpr=1,R=110,GW=22,GH=12,cells=[],cleared=0,fogDone=false,lastPt=null;
@@ -711,6 +714,7 @@ function enterHouse(){
     fog.hidden=true;$('intro').hidden=true;
     $('spatialLayer').hidden=false;$('bottomDock').hidden=false;$('guestBtn').hidden=false;
     goRoom(startRoom,true);
+    if(guest)setTimeout(function(){sfxWhisper((Math.random()*2-1));$('storyLine').textContent='The manor remembers you, '+guest+'.';say('The manor remembers you, '+guest+'.')},4000);
   },reduce?10:380);
 }
 $('enterHouseBtn').onclick=enterHouse;
