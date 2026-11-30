@@ -1,0 +1,8 @@
+{
+  "name": "404-manor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Wrecked Manor (FREQ 40.4): a haunted-house 404 page for the haX.baby 404 Hackathon",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

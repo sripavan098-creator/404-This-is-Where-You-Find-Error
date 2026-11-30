@@ -1,0 +1,4 @@
+# Netlify serves public/404.html with a real 404 status for any unknown path.
+# Do NOT add a catch-all redirect ("/* /index.html 200"): that would turn 404s into 200s.
+[build]
+  publish = "public"
