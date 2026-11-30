@@ -170,6 +170,19 @@ body::before{content:'';position:fixed;inset:-50%;width:200%;height:200%;backgro
   </div>
 </div>
 
+<div id="dialModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="card">
+    <p class="kicker" style="color:var(--ink)">REEL DECK 3 · RECEIVER</p>
+    <h2 id="dTitle">Tune to the signal</h2>
+    <p id="dialHint" style="color:#d6d0c2">Drag the dial. The static is hiding one frequency.</p>
+    <label class="sr" for="freq">Frequency in MHz</label>
+    <input id="freq" type="range" min="38" max="43" step="0.1" value="39.1" style="width:100%;accent-color:#ff4233">
+    <p id="freqRead" aria-live="polite" style="font:600 15px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);margin:6px 0">39.1 MHz</p>
+    <div style="height:8px;background:rgba(237,231,215,.14);border-radius:99px;overflow:hidden;margin:8px 0 18px"><div id="sigBar" style="height:100%;width:0;background:linear-gradient(90deg,#ff4233,#ffb45f);transition:width .12s"></div></div>
+    <div class="row"><button id="closeDial" type="button">Step away</button></div>
+  </div>
+</div>
+
 <noscript><p style="position:fixed;top:64px;left:20px;z-index:50">HTTP 404 — Page not found. <a href="/" style="color:#ff4233">Return Home</a>.</p></noscript>
 
 <script>
@@ -201,7 +214,7 @@ var CFG={
       mood:'#0d131a',
       ambient:'Cold moonlight cuts through broken rafters onto a reel-to-reel deck tuned to 40.4 MHz.',
       hotspots:[
-        {type:'clue',x:.33,y:.55,label:'Tune 40.4 MHz Dial',route:{n:'About',p:'/about/'},
+        {type:'dial',x:.33,y:.55,label:'Tune 40.4 MHz Dial',route:{n:'About',p:'/about/'},
          reveal:'The needle locks at 40.4 MHz. A route to About the manor (/about/) resolves.'},
         {type:'move',x:.74,y:.52,label:'Go Downstairs to Hall ↓',target:'foyer',
          reveal:'You return down the stairs to the 1st Floor Hall.'}
@@ -264,7 +277,7 @@ if(seen.indexOf(path)<0){seen.push(path);try{localStorage.setItem('manor_doors',
 if(seen.length>1)$('visitCopy').textContent+=' The manor has counted '+seen.length+' different doors you have knocked on.';
 
 /* Starts silent until clicked; visible mute button + M key */
-var ac,master,noiseBuf,droneOsc,soundOn=false;
+var ac,master,noiseBuf,droneOsc,staticG,soundOn=false;
 function initAudio(){
   if(ac)return;
   var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -281,6 +294,10 @@ function initAudio(){
   var lp2=ac.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=6500;
   var rg=ac.createGain();rg.gain.value=.07;
   rn.connect(hp);hp.connect(lp2);lp2.connect(rg);rg.connect(master);rn.start();
+  var ns=ac.createBufferSource();ns.buffer=noiseBuf;ns.loop=true;
+  var sh=ac.createBiquadFilter();sh.type='highpass';sh.frequency.value=1200;
+  staticG=ac.createGain();staticG.gain.value=0;
+  ns.connect(sh);sh.connect(staticG);staticG.connect(master);ns.start();
 }
 function toggleSound(){
   initAudio();if(!ac)return;
@@ -332,6 +349,35 @@ function sfxHeartbeat(){
   });
 }
 function triggerGlitch(v){glitchIntensity=v;glitchFrames=12+Math.floor(Math.random()*8)}
+function morse(){
+  if(!soundOn||!ac)return;var t=ac.currentTime+.1,o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=620;g.gain.value=0;o.connect(g);g.connect(master);o.start(t);
+  '....- ----- ....-'.split('').forEach(function(c){
+    if(c===' '){t+=.2;return}var d=c==='.'?.08:.24;
+    g.gain.setValueAtTime(.25,t);g.gain.setValueAtTime(0,t+d);t+=d+.08;
+  });
+  o.stop(t+.1);
+}
+function updateDial(){
+  var f=+$('freq').value,d=Math.abs(f-40.4),locked=d<.05;
+  $('freqRead').textContent=f.toFixed(1)+' MHz'+(locked?' · LOCKED':'');
+  $('sigBar').style.width=Math.max(0,Math.min(100,(1-d/2)*100))+'%';
+  if(staticG&&ac)staticG.gain.setTargetAtTime(Math.min(.5,d*.6),ac.currentTime,.05);
+  if(locked&&!foundRoutes['/about/']){
+    foundRoutes['/about/']={n:'About',p:'/about/'};renderPocket();
+    $('dialHint').textContent='Signal locked. A route resolves: About the manor (/about/).';
+    say('Signal locked at 40.4 MHz. About the manor unlocked.');
+    if(!calm)triggerGlitch(.7);morse();
+  }
+}
+function openDial(){
+  $('dialModal').hidden=false;
+  $('freq').value='39.1';updateDial();
+  $('dialHint').textContent=soundOn?'Drag the dial. The static is hiding one frequency.':'Sound is off, but the meter still works. Drag the dial.';
+  $('freq').focus();
+}
+$('freq').oninput=updateDial;
+$('closeDial').onclick=function(){if(staticG&&ac)staticG.gain.setTargetAtTime(0,ac.currentTime,.08);$('dialModal').hidden=true};
 addEventListener('click',function(e){
   var el=e.target&&e.target.closest&&e.target.closest('button,.btn');
   if(el&&el.id!=='sndBtn')sfxTap();
@@ -448,6 +494,7 @@ function goRoom(roomId,silent){
     b.textContent=isFound?('✓ '+h.route.n+' ('+h.route.p+')'):h.label;
     b.onclick=function(){
       if(h.type==='move'){$('storyLine').textContent=h.reveal;goRoom(h.target,false)}
+      else if(h.type==='dial'){openDial();return}
       else if(h.route){
         if(!foundRoutes[h.route.p]){foundRoutes[h.route.p]=h.route;sfxCreak();if(!calm)triggerGlitch(.9);renderPocket()}
         $('storyLine').textContent=h.reveal;say(h.reveal);goRoom(roomId,true);
@@ -601,7 +648,7 @@ $('closeSecret').onclick=function(){$('secretModal').hidden=true};
 addEventListener('keydown',function(e){
   if(e.target.tagName==='INPUT')return;
   if(e.key==='m'||e.key==='M')toggleSound();
-  if(e.key==='Escape'){$('guestModal').hidden=true;$('secretModal').hidden=true}
+  if(e.key==='Escape'){$('guestModal').hidden=true;$('secretModal').hidden=true;$('dialModal').hidden=true;if(staticG&&ac)staticG.gain.setTargetAtTime(0,ac.currentTime,.08)}
   seq=(seq+e.key).slice(-3);
   if(seq==='404'){$('secretModal').hidden=false;sfxCreak()}
 });

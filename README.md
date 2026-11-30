@@ -28,6 +28,7 @@
 - **Adaptive Haunting**: A faint figure drifts toward the cursor when ignored and retreats when watched
 - **Glitch + Heartbeat**: Distortion and a low heartbeat fire when the figure gets close
 - **Reduce Scares**: One visible switch disables the ghost, glitches, and heartbeat
+- **Receiver Mini-Game**: Tune the attic dial to 40.4 MHz; the static falls away and the About route unlocks
 - **The Atlas of Nowhere**: XSS-sanitized guestbook stored on this device
 - **Recovered Routes**: Clues unlock real working links back into the site
 - **Zero Framework**: Pure vanilla JS/CSS/canvas for maximum performance
