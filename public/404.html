@@ -380,7 +380,7 @@ var gateFigure=false,backTrap=false,cellarFlicker=0;
 var lastHeart=0,lastKnock=0,lastWatcher=0,lastCreeper=0,lastFlicker=0,lastFrame=0;
 var modalReturn=null;
 
-var ac,master,noiseBuf,droneOsc,staticG,soundOn=false;
+var ac,master,noiseBuf,droneOsc,staticG,rainG,droneG,soundOn=false;
 function initAudio(){
   if(ac)return;
   var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -390,17 +390,25 @@ function initAudio(){
   for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;noiseBuf=b;
   var o1=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),dg=ac.createGain();
   o1.frequency.value=42;droneOsc=o1;o2.type='sine';o2.frequency.value=44.2;
-  lp.type='lowpass';lp.frequency.value=90;dg.gain.value=.2;
+  lp.type='lowpass';lp.frequency.value=90;dg.gain.value=.13;droneG=dg;
   o1.connect(dg);o2.connect(lp);lp.connect(dg);dg.connect(master);o1.start();o2.start();
   var rn=ac.createBufferSource();rn.buffer=noiseBuf;rn.loop=true;
-  var hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;
-  var lp2=ac.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=6500;
-  var rg=ac.createGain();rg.gain.value=.07;
+  var hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=300;
+  var lp2=ac.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=5000;
+  var rg=ac.createGain();rg.gain.value=.12;rainG=rg;
   rn.connect(hp);hp.connect(lp2);lp2.connect(rg);rg.connect(master);rn.start();
   var ns=ac.createBufferSource();ns.buffer=noiseBuf;ns.loop=true;
   var sh=ac.createBiquadFilter();sh.type='bandpass';sh.frequency.value=850;sh.Q.value=.6;
   staticG=ac.createGain();staticG.gain.value=0;
   ns.connect(sh);sh.connect(staticG);staticG.connect(master);ns.start();
+}
+function setAmbience(place){
+  if(!soundOn||!ac)return;
+  var r=place==='outside'?.16:place==='basement'?.04:place==='attic'?.018:.02;
+  var d=place==='outside'?.13:.06;
+  if(rainG)rainG.gain.setTargetAtTime(r,ac.currentTime,.8);
+  if(droneG)droneG.gain.setTargetAtTime(d,ac.currentTime,.8);
+  if(staticG)staticG.gain.setTargetAtTime(0,ac.currentTime,.2);
 }
 function toggleSound(){
   initAudio();if(!ac)return;
@@ -409,7 +417,7 @@ function toggleSound(){
   master.gain.setTargetAtTime(soundOn?.42:0,ac.currentTime,.08);
   $('sndBtn').textContent='Sound: '+(soundOn?'on':'off')+' (M)';
   $('sndBtn').setAttribute('aria-pressed',soundOn);
-  if(soundOn)sfxCreak();
+  if(soundOn){setAmbience(inside?curRoom:'outside');sfxCreak()}
 }
 function sfxCreak(){
   if(!soundOn||!ac)return;
@@ -666,6 +674,7 @@ $('enterHouseBtn').onclick=enterHouse;
 
 function goRoom(roomId,silent){
   curRoom=roomId;roomsVisited[roomId]=1;updateProgress();clearEyes();eyeCaught=0;eyeTimer=0;
+  setAmbience(inside?roomId:'outside');
   if(ac&&droneOsc){var df={foyer:42,attic:68,basement:30}[roomId]||42;droneOsc.frequency.setTargetAtTime(df,ac.currentTime,.5)}
   if(soundOn){if(roomId==='attic')SND.radioVoice();else if(roomId==='basement')SND.dripEcho();else SND.floorCreak()}
   if(!silent){sfxCreak();fadeAlpha=.85;if(!calm&&!reduce)triggerGlitch(.6)}
@@ -1070,7 +1079,7 @@ function loop(now){
   var breathe=reduce?1.05:(1.05+Math.sin(now*.0004)*.015+Math.sin(now*.0011)*.005);
   var s=Math.min(W,H);
   director(now,dt);
-  if(soundOn&&!document.hidden&&now-lastAmbient>7000){lastAmbient=now;var place=inside?curRoom:'outside';var AMB={outside:['wind','windGust','owl','crow','thunderFar'],foyer:['clockTick','clockChime','floorCreak','footsteps'],attic:['radioVoice','floorCreak','bat','clockTick'],basement:['drip','dripEcho','chain','rat','metalClang']};var alist=AMB[place]||AMB.outside;SND[alist[Math.floor(Math.random()*alist.length)]]()}
+  if(soundOn&&!document.hidden&&now-lastAmbient>7000){lastAmbient=now;var place=inside?curRoom:'outside';var AMB={outside:['wind','windGust','thunderFar','thunderFar','owl','crow'],foyer:['clockTick','clockChime','floorCreak','footsteps'],attic:['radioVoice','floorCreak','bat','clockTick'],basement:['drip','dripEcho','chain','rat','metalClang']};var alist=AMB[place]||AMB.outside;SND[alist[Math.floor(Math.random()*alist.length)]]()}
   cx.fillStyle='#030406';cx.fillRect(0,0,W,H);
 
   if(!inside){
