@@ -349,3 +349,8 @@ if (CFG.sitemap) fetch('/sitemap.xml').then(r => (r.ok ? r.text() : Promise.reje
 }).catch(() => {});
 addEventListener('resize', size);
 requestAnimationFrame(frame);
+
+// Set dynamic room background on load
+if (typeof getRoomImage === 'function') {
+  document.body.style.setProperty('--room-bg', 'url("' + getRoomImage(window.location.pathname) + '")');
+}

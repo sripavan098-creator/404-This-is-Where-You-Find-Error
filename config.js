@@ -13,3 +13,18 @@ export const CFG = {
   // Empty = the scene is drawn in code. ghost = pale figure on black, blended in at the window.
   images: { window: '', hall: '', attic: '', vault: '', ghost: '' }
 };
+
+// Room mapping for dynamic backgrounds
+const ROOMS = {
+  '/': 'manor-exterior',
+  '/ghost': 'hallway',
+  '/attic': 'attic',
+  '/cellar': 'cellar',
+  '/weather/moon': 'attic',
+  '_default': 'hallway'
+};
+
+function getRoomImage(path) {
+  const key = Object.keys(ROOMS).find(k => path !== '/' && path.startsWith(k)) || '_default';
+  return './images/' + ROOMS[key] + '.jpg';
+}

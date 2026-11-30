@@ -49,3 +49,57 @@ li{padding:4px 0}
 .note{color:var(--dim);font-size:14px}
 @media(max-width:480px){#hud,#foot{padding:8px 12px}button,.btn{font-size:13px;padding:4px 10px}}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}#frost{transition:none}}
+
+/* Dynamic room backgrounds */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: var(--room-bg, url('./images/hallway.jpg'));
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.35) saturate(0.8);
+  z-index: -2;
+  transition: background-image 0.8s ease;
+}
+
+/* Vignette overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 20%, rgba(0,0,0,0.85) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { transition: none; }
+}
+
+/* Dynamic room backgrounds */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: var(--room-bg, url('./images/hallway.jpg'));
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.35) saturate(0.8);
+  z-index: -2;
+  transition: background-image 0.8s ease;
+}
+
+/* Vignette overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 20%, rgba(0,0,0,0.85) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { transition: none; }
+}
