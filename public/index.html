@@ -90,7 +90,14 @@ body.bled::after{content:"";position:fixed;inset:0;z-index:7;pointer-events:none
 @keyframes bled{from{opacity:1}to{opacity:0}}
 @media(max-width:900px){.cards,.games{grid-template-columns:1fr 1fr}.story,.ledger{grid-template-columns:1fr}.tabs{gap:10px}.topbar{padding:10px 4vw}.brand{font-size:12px}}
 @media(max-width:620px){.cards,.games{grid-template-columns:1fr}.tabs{display:none}.hero{padding:100px 6vw 6vh}.booking label{border-right:0;border-bottom:1px solid rgba(241,235,221,.14)}.booking button{flex:1 1 100%}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card img,.btn,button,.home-eye{transition:none;animation:none}}
+#homeJump{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#000;text-align:center;padding:20px}
+#homeJump.on{display:grid}
+.home-jump-face{width:min(70vw,430px);height:min(70vh,540px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Crect width='400' height='500' fill='%23000000'/%3E%3Cellipse cx='200' cy='240' rx='130' ry='175' fill='%23d8d2c4'/%3E%3Cellipse cx='152' cy='215' rx='30' ry='42' fill='%23000000'/%3E%3Cellipse cx='248' cy='215' rx='30' ry='42' fill='%23000000'/%3E%3Cpath d='M145 320 Q200 395 255 320 Q200 350 145 320Z' fill='%23000000'/%3E%3Cpath d='M168 388 L162 470' stroke='%237a0000' stroke-width='9'/%3E%3Cpath d='M232 388 L238 465' stroke='%237a0000' stroke-width='7'/%3E%3C/svg%3E") center/contain no-repeat;animation:homeJump .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes homeJump{0%{transform:scale(.2);opacity:0;filter:blur(9px)}40%{transform:scale(1.12);opacity:1;filter:blur(0)}100%{transform:scale(1.3);opacity:.9}}
+#homeJump p{margin:10px 0 0;color:#ff2a1a;font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.28em;text-transform:uppercase;text-shadow:0 0 18px #500}
+body.leaving::after{content:"";position:fixed;inset:0;z-index:60;background:#000;animation:leave .3s forwards}
+@keyframes leave{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card img,.btn,button,.home-eye,.home-jump-face{transition:none;animation:none}body.leaving::after{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -237,6 +244,7 @@ The signal was the way out.”</p>
   <p><a href="#manor">Manor</a> · <a href="#rooms">Rooms</a> · <a href="#games">Games</a> · <a href="#story">Story</a> · <a href="#ledger">Ledger</a> · <a href="/ghost">404</a></p>
 </footer>
 
+<div id="homeJump" aria-hidden="true"><div class="home-jump-face"></div><p>THE MANOR SEES YOU.</p></div>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -305,12 +313,20 @@ The signal was the way out.”</p>
     e.style.left=(10+Math.random()*80)+'vw';e.style.top=(16+Math.random()*64)+'vh';
     e.onclick=function(){
       e.remove();document.body.classList.add('bled');
-      setTimeout(function(){document.body.classList.remove('bled')},900);
+      var hj=$('homeJump');hj.classList.add('on');
+      setTimeout(function(){hj.classList.remove('on');document.body.classList.remove('bled')},900);
       $('memory').textContent='It blinked first. The manor has your attention now.';
     };
     document.body.appendChild(e);setTimeout(function(){e.remove()},6500);
   }
   setTimeout(spawnEye,3500);setInterval(spawnEye,11000);
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href^="/"]'):null;
+    if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;
+    e.preventDefault();document.body.classList.add('leaving');
+    setTimeout(function(){location.href=a.href},300);
+  });
+  var rb=$('roulette');if(rb)rb.addEventListener('click',function(){document.body.classList.add('leaving')});
 })();
 </script>
 </body>
