@@ -87,6 +87,9 @@ body.ended #hud .btn{border-color:#ffd27f;box-shadow:0 0 24px rgba(255,210,127,.
 .eye-node{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid rgba(220,228,240,.35);background:radial-gradient(circle at 50% 50%,rgba(235,240,250,.92),rgba(120,130,150,.18) 58%,transparent 70%);box-shadow:0 0 20px rgba(220,228,240,.4);pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);animation:eyePulse 2.4s infinite}
 .eye-node::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#050607}
 @keyframes eyePulse{50%{opacity:.4;transform:translate(-50%,-50%) scale(.88)}}
+.music-pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.music-pads button{min-height:56px;padding:10px 6px;font-size:13px}
+#ghostChoices button{min-height:44px;text-align:left}
 @media(prefers-reduced-motion:reduce){
   #redMoon{animation:none}.eye-node{animation:none}
   .dot,.node.clue::before,body::before{animation:none}
@@ -127,7 +130,7 @@ body::before{content:'';position:fixed;inset:-50%;width:200%;height:200%;backgro
   <div>
     <p id="stamp" class="kicker" title="Triple-click or type 404">FREQ 40.4 · HTTP 404<span class="dot" aria-hidden="true"></span></p>
     <p id="roomSub" class="room-sub">Outside the Gate · Stormy Midnight</p>
-    <p id="progress" class="room-sub">Rooms 0/3 · Clues 0/3 · Secrets 0/2</p>
+    <p id="progress" class="room-sub">Rooms 0/5 · Clues 0/3 · Secrets 0/2</p>
   </div>
   <div class="actions">
     <button id="sndBtn" type="button" aria-pressed="false">Sound: off (M)</button>
@@ -203,6 +206,31 @@ body::before{content:'';position:fixed;inset:-50%;width:200%;height:200%;backgro
   <p>The manor goes quiet. Dawn leaks through the gate.</p>
 </div>
 
+<div id="ghostModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ghostQ">
+  <div class="card">
+    <p class="kicker" style="color:var(--ink)">THE CONFESSIONAL</p>
+    <h2 id="ghostQ">Do you believe the dead can hear you?</h2>
+    <p id="ghostHint" style="color:#d6d0c2">Question 1 of 3.</p>
+    <div class="row" id="ghostChoices"></div>
+    <div style="margin-top:14px;text-align:right"><button id="closeGhost" type="button">Leave</button></div>
+  </div>
+</div>
+
+<div id="musicModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="musicTitle">
+  <div class="card">
+    <p class="kicker" style="color:var(--ink)">THE NURSERY · MUSIC BOX</p>
+    <h2 id="musicTitle">Repeat the lullaby</h2>
+    <p id="musicHint" style="color:#d6d0c2">Watch the four notes. Then play them back.</p>
+    <div class="music-pads" id="musicPads">
+      <button type="button" data-note="1">Do</button>
+      <button type="button" data-note="2">Re</button>
+      <button type="button" data-note="3">Mi</button>
+      <button type="button" data-note="4">Fa</button>
+    </div>
+    <div style="margin-top:14px;text-align:right"><button id="closeMusic" type="button">Leave</button></div>
+  </div>
+</div>
+
 <noscript><p style="position:fixed;top:64px;left:20px;z-index:50">HTTP 404 — Page not found. <a href="/" style="color:#ff4233">Return Home</a>.</p></noscript>
 
 <script>
@@ -223,7 +251,11 @@ var CFG={
         {type:'move',x:.68,y:.50,label:'Climb Stairs to Attic ↑',target:'attic',
          reveal:'You climb the creaking wooden stairs toward the 40.4 MHz receiver.'},
         {type:'move',x:.47,y:.55,label:'Descend to Cellar Vault ↓',target:'basement',
-         reveal:'Iron steps descend into the dark, flooded archive below.'}
+         reveal:'Iron steps descend into the dark, flooded archive below.'},
+        {type:'move',x:.16,y:.78,label:'Enter the Chapel ←',target:'chapel',
+         reveal:'A cold draft pulls you toward a door that was not there before.'},
+        {type:'move',x:.84,y:.78,label:'Enter the Nursery →',target:'nursery',
+         reveal:'Somewhere behind the wall, a music box begins to turn.'}
       ]
     },
     attic:{
@@ -250,6 +282,22 @@ var CFG={
          reveal:'Inside the case: a transcript of the last transmission, archived at /transmission/.'},
         {type:'move',x:.82,y:.54,label:'Climb Rusted Stairs Up ↑',target:'foyer',
          reveal:'You climb back up into the 1st Floor Hall.'}
+      ]
+    },
+    chapel:{
+      id:'chapel',name:'2nd Floor · Abandoned Chapel',img:null,mood:'#140f1c',
+      ambient:'Three gothic arches hold the dark. A confessional breathes at the end of the aisle.',
+      hotspots:[
+        {type:'ghostqa',x:.36,y:.56,label:'Sit at the Confessional',reveal:'The grille slides open. Something on the other side is waiting for an answer.'},
+        {type:'move',x:.80,y:.62,label:'Return to Hall ↓',target:'foyer',reveal:'You step back into the 1st Floor Hall.'}
+      ]
+    },
+    nursery:{
+      id:'nursery',name:'2nd Floor · The Child\'s Nursery',img:null,mood:'#0c1410',
+      ambient:'A crib, a rocking chair, and a music box that turns by itself. The wallpaper is peeling in the shape of small hands.',
+      hotspots:[
+        {type:'musicbox',x:.38,y:.56,label:'Wind the Music Box',reveal:'Four notes. Repeat them, and the crib might tell you what it knows.'},
+        {type:'move',x:.82,y:.62,label:'Return to Hall ↓',target:'foyer',reveal:'You step back into the 1st Floor Hall.'}
       ]
     }
   }
@@ -636,6 +684,8 @@ function goRoom(roomId,silent){
     b.onclick=function(){
       if(h.type==='move'){$('storyLine').textContent=h.reveal;goRoom(h.target,false)}
       else if(h.type==='dial'){openDial();return}
+      else if(h.type==='ghostqa'){openGhostQA();return}
+      else if(h.type==='musicbox'){openMusicBox();return}
       else if(h.route){
         if(!foundRoutes[h.route.p]){foundRoutes[h.route.p]=h.route;sfxCreak();if(!calm&&!reduce)triggerGlitch(.9);renderPocket()}
         if(h.mirror&&!mirrorDone&&!reduce&&!calm){mirrorDone=true;mirrorGhost.active=true;mirrorGhost.t=0;flashOnce();sfxSting();SND.mirrorCrack();vibrate(40)}
@@ -677,7 +727,32 @@ function drawCover(img,px,py,zoom){
   xf={ox:ox,oy:oy,dw:dw,dh:dh};
   cx.drawImage(img,ox,oy,dw,dh);
 }
+function drawProceduralRoom(mood,now){
+  xf={ox:0,oy:0,dw:W,dh:H};
+  var g=cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#050608');g.addColorStop(1,mood||'#121820');
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  var s=Math.min(W,H);
+  if(curRoom==='chapel'){
+    for(var i=0;i<3;i++){
+      var ax=W*(.28+i*.22),ay=H*.26,aw=s*.13,ah=s*.34;
+      cx.fillStyle='rgba(70,55,95,.22)';
+      cx.beginPath();cx.moveTo(ax-aw/2,ay+ah);cx.lineTo(ax-aw/2,ay);cx.quadraticCurveTo(ax,ay-ah*.55,ax+aw/2,ay);cx.lineTo(ax+aw/2,ay+ah);cx.closePath();cx.fill();
+      cx.strokeStyle='rgba(160,150,180,.14)';cx.stroke();
+    }
+    cx.fillStyle='#08060b';cx.fillRect(W*.42,H*.62,W*.16,H*.16);
+    cx.fillStyle='rgba(180,20,20,.12)';cx.fillRect(W*.47,H*.55,W*.06,H*.08);
+  }else if(curRoom==='nursery'){
+    cx.fillStyle='rgba(120,140,160,.10)';cx.fillRect(W*.66,H*.16,W*.16,H*.3);
+    cx.strokeStyle='rgba(160,170,180,.18)';cx.strokeRect(W*.66,H*.16,W*.16,H*.3);
+    for(var j=0;j<7;j++){cx.fillStyle='rgba(30,35,40,.85)';cx.fillRect(W*.3+j*s*.035,H*.62,s*.008,H*.22)}
+    cx.fillStyle='rgba(30,35,40,.9)';cx.fillRect(W*.28,H*.62,s*.28,s*.02);
+  }
+  cx.fillStyle='rgba(0,0,0,.4)';cx.fillRect(0,H*.78,W,H*.22);
+  for(var k=0;k<5;k++){cx.fillStyle='rgba(255,255,255,'+(.008+.006*Math.sin(now*.0007+k))+')';cx.fillRect(W*(.1+k*.2),0,W*.02,H)}
+}
 function drawFallbackScene(mood,now){
+  if(inside){drawProceduralRoom(mood,now);return}
   xf={ox:0,oy:0,dw:W,dh:H};
   var g=cx.createLinearGradient(0,0,0,H);
   g.addColorStop(0,'#040507');g.addColorStop(1,mood||'#121820');
@@ -731,10 +806,10 @@ function spawnCreeper(){
 var tension=0,lastBig=0,lastSmall=0,lastScareName='',startAt=0;
 var handprints=[],breathT=0,crackT=0,crackLines=null,fingers={active:false,t:0,i:0};
 var ghostCursor={active:false,x:0,y:0},portraitT=0,wallT=0,shadowT=0,waterLevel=0,dustSeed=null;
-var roomsVisited={},ending=false,eyeNode=null,eyeSpawn=0,eyeCaught=0,eyeTimer=0;
+var roomsVisited={},ending=false,eyeNode=null,eyeSpawn=0,eyeCaught=0,eyeTimer=0,hostWhisper=0;
 function updateProgress(){
   var rooms=Object.keys(roomsVisited).length,clues=Object.keys(foundRoutes).length;
-  var p=$('progress');if(p)p.textContent='Rooms '+rooms+'/3 · Clues '+clues+'/3 · Secrets 0/2';
+  var p=$('progress');if(p)p.textContent='Rooms '+rooms+'/5 · Clues '+clues+'/3 · Secrets 0/2';
   if(clues>=3&&!ending)startEnding();
 }
 function startEnding(){
@@ -776,6 +851,75 @@ function updateEyes(now){
   if(!eyeNode&&now-eyeTimer>3500){eyeTimer=now;spawnEye(now)}
   else if(eyeNode&&now-eyeSpawn>6500){clearEyes();eyeTimer=now;sfxWhisper((Math.random()*2-1))}
 }
+var GHOST_QA=[
+  {q:'Do you believe the dead can hear you?',a:[['Yes',1],['No',-1],['I hope not',0]]},
+  {q:'What did you leave behind at the door?',a:[['My name',1],['Nothing',-1],['The light',0]]},
+  {q:'If it asks you to stay, what will you say?',a:[['Yes',1],['No',-1],['Only if it comes with me',1]]}
+];
+var qaStep=0,qaScore=0;
+function openGhostQA(){qaStep=0;qaScore=0;openModal('ghostModal','closeGhost');showGhostQ()}
+function showGhostQ(){
+  if(qaStep>=GHOST_QA.length){finishGhostQA();return}
+  var item=GHOST_QA[qaStep];
+  $('ghostQ').textContent=item.q;
+  $('ghostHint').textContent='Question '+(qaStep+1)+' of 3.';
+  var box=$('ghostChoices');box.textContent='';
+  item.a.forEach(function(pair){
+    var b=document.createElement('button');b.type='button';b.textContent=pair[0];
+    b.onclick=function(){qaScore+=pair[1];qaStep++;sfxWhisper((Math.random()*2-1));SND.woodKnock();showGhostQ()};
+    box.appendChild(b);
+  });
+  if(box.firstChild)try{box.firstChild.focus({preventScroll:true})}catch(e){}
+}
+function finishGhostQA(){
+  var good=qaScore>=2;
+  $('ghostQ').textContent=good?'The ghost exhales. “Then the door was never the error.”':'The ghost tilts its head. “Liar.”';
+  $('ghostHint').textContent=good?'A route to the archive resolves: /transmission/.':'The room grows colder. Something is behind you.';
+  $('ghostChoices').textContent='';
+  if(good){
+    if(!foundRoutes['/transmission/']){foundRoutes['/transmission/']={n:'Transmission',p:'/transmission/'};renderPocket()}
+    SND.musicBox();
+  }else if(!calm&&!reduce){runScare('creeper',performance.now());flashOnce();sfxSting()}
+}
+var MB_NOTES=[0,220,277.18,329.63,440],mbSeq=[],mbStep=0,mbPlaying=false;
+function openMusicBox(){mbSeq=[];mbStep=0;mbPlaying=false;$('musicTitle').textContent='Repeat the lullaby';$('musicHint').textContent='Listen...';openModal('musicModal','closeMusic');SND.musicBox();setTimeout(nextMB,1300)}
+function nextMB(){
+  if(mbSeq.length>=4){winMB();return}
+  mbSeq.push(1+Math.floor(Math.random()*4));mbStep=0;mbPlaying=true;
+  $('musicHint').textContent='Listen...';playMB();
+}
+function playMB(){
+  var i=0;
+  function step(){
+    if(i>=mbSeq.length){mbPlaying=false;$('musicHint').textContent='Now repeat it.';return}
+    var n=mbSeq[i++];tone(MB_NOTES[n],.45,'triangle',.055,0);
+    setTimeout(step,520);
+  }
+  step();
+}
+function pressMB(n){
+  if(mbPlaying)return;
+  if(n===mbSeq[mbStep]){
+    tone(MB_NOTES[n],.3,'triangle',.055,0);mbStep++;
+    if(mbStep===mbSeq.length){$('musicHint').textContent='Good. Again.';setTimeout(nextMB,700)}
+  }else{
+    mbPlaying=false;mbSeq=[];mbStep=0;sfxSting();SND.giggle();
+    $('musicHint').textContent='Wrong note. The box resets. Listen again.';
+    setTimeout(nextMB,1200);
+  }
+}
+function winMB(){
+  mbPlaying=false;$('musicTitle').textContent='The lullaby is complete.';
+  $('musicHint').textContent='The crib is empty. A route to Home resolves.';
+  if(!foundRoutes['/']){foundRoutes['/']={n:'Home',p:'/'};renderPocket()}
+  SND.clockChime();
+}
+$('closeGhost').onclick=function(){closeModal('ghostModal')};
+$('closeMusic').onclick=function(){closeModal('musicModal')};
+$('musicPads').addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('button[data-note]'):null;
+  if(b)pressMB(+b.getAttribute('data-note'));
+});
 function makeCrack(){
   var x0=W*.62,y0=H*.3,arr=[];
   for(var i=0;i<9;i++){
@@ -909,6 +1053,14 @@ function drawExtraInside(now,dt){
       var d=dustSeed[di],dx2=d.x*W+Math.sin(now*.0003+d.p)*18,dy2=d.y*H+Math.cos(now*.0002+d.p)*12;
       cx.fillStyle='rgba(230,225,210,'+(.08+.06*Math.sin(now*.001+d.p))+')';cx.beginPath();cx.arc(dx2,dy2,1.2,0,7);cx.fill();
     }
+  }
+  if((curRoom==='chapel'||curRoom==='nursery')&&!reduce){
+    var hx=W*.5,hy=H*.44,hh=Math.min(W,H)*.1,hd=Math.hypot((mx||-9999)-hx,(my||-9999)-hy);
+    if(hd>Math.min(W,H)*.18){
+      cx.save();cx.globalAlpha=.1+.05*Math.sin(now*.0012);cx.fillStyle='#d8dae6';
+      cx.beginPath();cx.arc(hx,hy-hh*.9,hh*.28,0,7);cx.fill();
+      cx.beginPath();cx.moveTo(hx-hh*.5,hy+hh*.6);cx.lineTo(hx-hh*.18,hy-hh*.55);cx.lineTo(hx+hh*.18,hy-hh*.55);cx.lineTo(hx+hh*.5,hy+hh*.6);cx.closePath();cx.fill();cx.restore();
+    }else if(now-hostWhisper>2500){hostWhisper=now;sfxWhisper((Math.random()*2-1))}
   }
 }
 
@@ -1157,7 +1309,7 @@ $('stamp').onclick=function(){
 };
 $('closeSecret').onclick=function(){closeModal('secretModal')};
 addEventListener('keydown',function(e){
-  if(e.key==='Escape'){closeModal('guestModal');closeModal('secretModal');closeDial();return}
+  if(e.key==='Escape'){closeModal('guestModal');closeModal('secretModal');closeModal('ghostModal');closeModal('musicModal');closeDial();return}
   if(e.target.tagName==='INPUT')return;
   if(e.key==='m'||e.key==='M')toggleSound();
   if(e.key==='g'||e.key==='G')setCalm(!calm);
