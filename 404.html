@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 · The Wrecked Manor (FREQ 40.4)</title>
+<style>
+:root{
+  --bg:#040507;
+  --bone:#ede7d7;
+  --ink:#ff4233;
+  --dim:#a8a498;
+  --glass:rgba(6,8,12,.76);
+  --border:rgba(237,231,215,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--bone);font:16px/1.55 Georgia,"Times New Roman",serif;overflow:hidden;user-select:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--bone);outline-offset:3px}
+
+#viewport,#fog{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#fog{z-index:4;transition:opacity 1s ease}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at 50% 48%,transparent 38%,rgba(0,0,0,.9) 100%)}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:25;background:radial-gradient(circle,rgba(255,45,35,.28),rgba(0,0,0,.95));opacity:0;transition:opacity .15s}
+
+#hud{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:max(14px,env(safe-area-inset-top)) 20px 12px;pointer-events:none;background:linear-gradient(rgba(4,5,7,.9),transparent)}
+#hud>*{pointer-events:auto}
+.kicker{margin:0;font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.26em;text-transform:uppercase;color:var(--bone);cursor:pointer}
+.dot{display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:var(--ink);box-shadow:0 0 12px var(--ink);animation:rec 1.6s infinite}
+@keyframes rec{50%{opacity:.2}}
+.room-sub{margin:6px 0 0;font:italic 14px/1.2 Georgia,serif;color:var(--dim)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+button,.btn{font:600 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--bone);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:99px;padding:10px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:all .2s ease}
+button:hover,.btn:hover{border-color:var(--ink);background:rgba(140,12,12,.38);color:#fff;transform:translateY(-1px)}
+.cta{border-color:var(--ink);background:rgba(145,14,14,.46);color:#fff;box-shadow:0 0 24px rgba(255,66,51,.28)}
+.cta:hover{background:var(--ink);color:#040507}
+
+#intro{position:fixed;left:0;right:0;bottom:0;z-index:12;padding:34px 22px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(4,5,7,.95) 36%);pointer-events:none;transition:opacity .65s ease}
+#intro>*{pointer-events:auto;max-width:44em}
+h1{margin:0 0 8px;font-size:clamp(26px,4.8vw,44px);line-height:1.06;font-weight:400;text-shadow:0 3px 22px #000}
+p{margin:0 0 12px;text-shadow:0 2px 10px #000;color:#ded8c8}
+code{font:14px ui-monospace,Menlo,monospace;color:var(--ink);word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+#spatialLayer{position:fixed;inset:0;z-index:10;pointer-events:none}
+.node{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;min-height:40px;border-radius:99px;background:rgba(6,8,12,.84);backdrop-filter:blur(8px);border:1px solid rgba(237,231,215,.34);color:var(--bone);font:600 12px/1 ui-monospace,Menlo,monospace;box-shadow:0 8px 28px rgba(0,0,0,.78);transition:all .22s ease}
+.node::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--bone);flex-shrink:0}
+.node.clue{border-color:var(--ink);box-shadow:0 0 24px rgba(255,66,51,.42)}
+.node.clue::before{background:var(--ink);animation:ping 1.7s infinite}
+.node.found{border-color:rgba(237,231,215,.22);color:var(--dim)}
+.node.found::before{background:#52c47a;animation:none}
+.node:hover{transform:translate(-50%,-50%) scale(1.06);border-color:#fff;color:#fff;background:rgba(130,12,12,.55)}
+@keyframes ping{50%{transform:scale(1.5);opacity:.35}}
+
+#bottomDock{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 18px max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(4,5,7,.92) 45%);pointer-events:none}
+#bottomDock>*{pointer-events:auto}
+#storyLine{margin:0;text-align:center;max-width:44em;font-size:15px;color:var(--bone);text-shadow:0 2px 12px #000}
+.pocket{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.key-link{border-color:var(--ink);background:rgba(140,12,12,.28);font-size:12px;padding:8px 13px;min-height:36px}
+
+.modal{position:fixed;inset:0;z-index:35;background:rgba(3,4,6,.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{max-width:480px;width:100%;background:#090b10;border:1px solid rgba(255,66,51,.55);border-radius:8px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.9)}
+.card h2{margin:8px 0 10px;font-size:21px;font-weight:400}
+form{display:flex;gap:8px;margin:12px 0}
+input{flex:1;min-height:42px;padding:8px 12px;background:#0e1118;color:var(--bone);border:1px solid #383d47;border-radius:6px;font:14px ui-monospace,Menlo,monospace}
+#noteList{list-style:none;margin:10px 0 0;padding:0;max-height:150px;overflow-y:auto;font-size:14px;color:var(--dim)}
+#noteList li{padding:7px 0;border-bottom:1px solid #1b1f27}
+
+@media(prefers-reduced-motion:reduce){
+  .dot,.node.clue::before{animation:none}
+  #fog,#intro,.node,button,.btn{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="live" class="sr" role="status"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<canvas id="viewport" aria-hidden="true"></canvas>
+<canvas id="fog" tabindex="0" role="group" aria-label="Frosted windowpane over the wrecked manor. Drag, swipe, or use arrow keys to wipe the glass."></canvas>
+<div id="vignette" aria-hidden="true"></div>
+
+<header id="hud">
+  <div>
+    <p id="stamp" class="kicker" title="Triple-click or type 404">FREQ 40.4 · HTTP 404<span class="dot" aria-hidden="true"></span></p>
+    <p id="roomSub" class="room-sub">Outside the Gate · Stormy Midnight</p>
+  </div>
+  <div class="actions">
+    <button id="sndBtn" type="button" aria-pressed="false">Sound: off (M)</button>
+    <button id="guestBtn" type="button" hidden>Wall Carvings (<span id="noteCount">2</span>)</button>
+    <a class="btn" href="/">Exit to Home ↗</a>
+  </div>
+</header>
+
+<section id="intro" aria-label="Outside the manor">
+  <h1>Nobody answers at <code id="badPath"></code>.</h1>
+  <p id="visitCopy"></p>
+  <div class="row">
+    <button id="enterHouseBtn" class="cta" type="button">Push Open the Front Door →</button>
+    <button id="wipeBtn" type="button">Wipe Glass</button>
+    <button id="backBtn" type="button">Go Back</button>
+  </div>
+</section>
+
+<div id="spatialLayer" hidden></div>
+
+<footer id="bottomDock" hidden>
+  <p id="storyLine"></p>
+  <div class="pocket" id="pocket"></div>
+</footer>
+
+<div id="guestModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="card">
+    <p class="kicker" style="color:var(--ink)">THE ATLAS OF NOWHERE</p>
+    <h2 id="gTitle">Messages Scratched Into the Plaster</h2>
+    <form id="noteForm">
+      <label class="sr" for="noteInput">Your warning</label>
+      <input id="noteInput" maxlength="110" placeholder="Leave a note for the next lost visitor..." required autocomplete="off">
+      <button type="submit" class="cta">Carve</button>
+    </form>
+    <ul id="noteList"></ul>
+    <div style="margin-top:14px;text-align:right">
+      <button id="closeGuest" type="button">Return to Room</button>
+    </div>
+  </div>
+</div>
+
+<div id="secretModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="card">
+    <p class="kicker" style="color:var(--ink)">INCIDENT 40.4 · NIGHT OPERATOR</p>
+    <h2 id="sTitle">Unlogged Transmission</h2>
+    <p style="color:#d6d0c2">“Every broken URL opens another room in the manor. Follow a recovered link or step back outside to Home.”</p>
+    <div class="row">
+      <a class="btn cta" href="/">Step Outside (Home)</a>
+      <button id="closeSecret" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="position:fixed;top:64px;left:20px;z-index:50">HTTP 404 — Page not found. <a href="/" style="color:#ff4233">Return Home</a>.</p></noscript>
+
+<script>
+(function(){'use strict';
+
+/* Optional images in /assets/ if placed in repo; falls back cleanly to moody canvas art */
+var CFG={
+  exteriorImg:'/assets/mansion-exterior.png',
+  rooms:{
+    foyer:{
+      id:'foyer',
+      name:'1st Floor · Grand Entry & Mirror Hall',
+      img:'/assets/mirror-hall.png',
+      mood:'#121820',
+      ambient:'Candlelight flickers down the corridor. Stairs rise toward the attic radio room and drop toward the cellar.',
+      hotspots:[
+        {type:'clue',x:.50,y:.44,label:'Inspect Cracked Mirror',route:{n:'Home',p:'/'},
+         reveal:'Behind the tarnished glass, a route back to Home (/) is etched into the frame.'},
+        {type:'move',x:.76,y:.56,label:'Climb Stairs to Attic ↑',target:'attic',
+         reveal:'You climb the creaking wooden stairs toward the 40.4 MHz receiver.'},
+        {type:'move',x:.24,y:.62,label:'Descend to Cellar Vault ↓',target:'basement',
+         reveal:'Iron steps descend into the dark, flooded archive below.'}
+      ]
+    },
+    attic:{
+      id:'attic',
+      name:'3rd Floor · Attic Broadcast Room',
+      img:'/assets/attic-radio.png',
+      mood:'#0d131a',
+      ambient:'Cold moonlight cuts through broken rafters onto a reel-to-reel deck tuned to 40.4 MHz.',
+      hotspots:[
+        {type:'clue',x:.64,y:.54,label:'Tune 40.4 MHz Dial',route:{n:'Home',p:'/'},
+         reveal:'The red dial clicks into place—pointing straight back to Home (/).'},
+        {type:'move',x:.28,y:.54,label:'Go Downstairs to Hall ↓',target:'foyer',
+         reveal:'You return down the stairs to the 1st Floor Hall.'}
+      ]
+    },
+    basement:{
+      id:'basement',
+      name:'Sub-Level B1 · Flooded Archive Vault',
+      img:'/assets/basement-vault.png',
+      mood:'#17090a',
+      ambient:'Red emergency light reflects off still dark water and rusted tape shelves.',
+      hotspots:[
+        {type:'clue',x:.48,y:.54,label:'Check Sealed Canister',route:{n:'Home',p:'/'},
+         reveal:'Inside a dry metal case is a clear exit tag back to Home (/).'},
+        {type:'move',x:.22,y:.50,label:'Climb Rusted Stairs Up ↑',target:'foyer',
+         reveal:'You climb back up into the 1st Floor Hall.'}
+      ]
+    }
+  }
+};
+
+var $=function(id){return document.getElementById(id)};
+var path='/';try{path=decodeURIComponent(location.pathname).replace(/\/+$/,'')||'/'}catch(e){path=location.pathname}
+var shown=path.length>38?path.slice(0,35)+'…':path;
+$('badPath').textContent=shown;
+
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+var urlId=hash(path).toString(16);
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function say(t){$('live').textContent=t}
+
+var imgs={};
+function getImg(src){
+  if(!src)return null;
+  if(imgs[src])return imgs[src];
+  var im=new Image();im.ready=false;
+  im.onload=function(){im.ready=true};
+  im.src=src;imgs[src]=im;return im;
+}
+var extImg=getImg(CFG.exteriorImg);
+Object.keys(CFG.rooms).forEach(function(k){getImg(CFG.rooms[k].img)});
+
+var visits=1;
+try{visits=(+localStorage.getItem('house_v_'+urlId)||0)+1;localStorage.setItem('house_v_'+urlId,visits)}catch(e){}
+var stage=visits<2?1:visits<3?2:3;
+$('visitCopy').textContent=[
+  '',
+  'HTTP 404 — This address does not exist. Wipe the glass to look outside, or push open the front door to explore the rooms.',
+  'Second visit to this missing address. An upstairs window is lit now.',
+  'Third visit. A pale silhouette is watching from the upper pane. Step inside and find a way out.'
+][stage];
+
+/* Starts silent until clicked; visible mute button + M key */
+var ac,master,noiseBuf,soundOn=false;
+function initAudio(){
+  if(ac)return;
+  var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  ac=new C();master=ac.createGain();master.gain.value=0;
+  var comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);
+  var b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);
+  for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;noiseBuf=b;
+  var o1=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),dg=ac.createGain();
+  o1.frequency.value=42;o2.type='sine';o2.frequency.value=44.2;
+  lp.type='lowpass';lp.frequency.value=90;dg.gain.value=.2;
+  o1.connect(dg);o2.connect(lp);lp.connect(dg);dg.connect(master);o1.start();o2.start();
+}
+function toggleSound(){
+  initAudio();if(!ac)return;
+  if(ac.state==='suspended')ac.resume();
+  soundOn=!soundOn;
+  master.gain.setTargetAtTime(soundOn?.55:0,ac.currentTime,.08);
+  $('sndBtn').textContent='Sound: '+(soundOn?'on':'off')+' (M)';
+  $('sndBtn').setAttribute('aria-pressed',soundOn);
+  if(soundOn)sfxCreak();
+}
+function sfxCreak(){
+  if(!soundOn||!ac)return;
+  var t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noiseBuf;f.type='bandpass';f.Q.value=14;
+  f.frequency.setValueAtTime(180,t);f.frequency.linearRampToValueAtTime(480,t+.35);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.linearRampToValueAtTime(0,t+.4);
+  s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+.42);
+}
+$('sndBtn').onclick=toggleSound;
+
+var cv=$('viewport'),cx=cv.getContext('2d'),fog=$('fog'),fx=fog.getContext('2d');
+var W=0,H=0,dpr=1,R=110,GW=22,GH=12,cells=[],cleared=0,fogDone=false,lastPt=null;
+var mx=0,my=0,smx=0,smy=0,drips=[],lightning=0,fadeAlpha=0;
+var inside=false,curRoom='foyer',foundRoutes={};
+
+function seedDrips(){
+  drips=[];
+  for(var i=0;i<24;i++){
+    drips.push({x:Math.random()*W,y:Math.random()*H*.35,len:18+Math.random()*70,spd:.16+Math.random()*.35,w:1.4+Math.random()*2});
+  }
+}
+
+function paintFog(){
+  fx.globalCompositeOperation='source-over';
+  var g=fx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#080b0f');g.addColorStop(1,'#141b22');
+  fx.fillStyle=g;fx.fillRect(0,0,W,H);
+  for(var i=0;i<60;i++){
+    var x=Math.random()*W,y=Math.random()*H,r=(.08+Math.random()*.18)*Math.min(W,H);
+    var b=fx.createRadialGradient(x,y,0,x,y,r);
+    b.addColorStop(0,'rgba(190,200,208,.16)');b.addColorStop(1,'rgba(190,200,208,0)');
+    fx.fillStyle=b;fx.fillRect(x-r,y-r,2*r,2*r);
+  }
+  cells=new Array(GW*GH).fill(0);cleared=0;
+  wipeAt(W*.5,H*.42,52,true);
+}
+
+function wipeAt(x,y,rad,silent){
+  fx.globalCompositeOperation='destination-out';
+  var g=fx.createRadialGradient(x,y,0,x,y,rad);
+  g.addColorStop(0,'rgba(0,0,0,.97)');g.addColorStop(.6,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');
+  fx.fillStyle=g;fx.beginPath();fx.arc(x,y,rad,0,Math.PI*2);fx.fill();
+  if(silent)return;
+  for(var j=0;j<GH;j++)for(var i=0;i<GW;i++){
+    var k=j*GW+i;
+    if(!cells[k]&&Math.hypot((i+.5)*W/GW-x,(j+.5)*H/GH-y)<rad*.8){cells[k]=1;cleared++;}
+  }
+  if(cleared/(GW*GH)>.45&&!fogDone){fogDone=true;fog.style.opacity='0';fog.style.pointerEvents='none'}
+}
+
+function trackPointer(x,y){
+  mx=x;my=y;
+  if(!inside&&!fogDone){
+    if(lastPt){
+      var dx=x-lastPt[0],dy=y-lastPt[1],d=Math.hypot(dx,dy),s=Math.max(10,R*.32);
+      for(var t=s;t<d;t+=s)wipeAt(lastPt[0]+dx*t/d,lastPt[1]+dy*t/d,R,false);
+    }
+    wipeAt(x,y,R,false);lastPt=[x,y];
+  }
+}
+addEventListener('pointermove',function(e){trackPointer(e.clientX,e.clientY)});
+fog.addEventListener('pointerdown',function(e){lastPt=null;trackPointer(e.clientX,e.clientY);sfxCreak()});
+fog.addEventListener('keydown',function(e){
+  var m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!m)return;e.preventDefault();
+  mx=Math.max(0,Math.min(W,(mx||W/2)+m[0]*R*.6));
+  my=Math.max(0,Math.min(H,(my||H/2)+m[1]*R*.6));
+  trackPointer(mx,my);
+});
+$('wipeBtn').onclick=function(){wipeAt(W*.5,H*.45,Math.max(W,H),false);sfxCreak()};
+$('backBtn').onclick=function(){history.length>1?history.back():location.href='/'};
+
+function enterHouse(){
+  if(inside)return;
+  inside=true;sfxCreak();fadeAlpha=1;
+  fog.style.opacity='0';fog.style.pointerEvents='none';
+  $('intro').style.opacity='0';$('intro').style.pointerEvents='none';
+  setTimeout(function(){
+    fog.hidden=true;$('intro').hidden=true;
+    $('spatialLayer').hidden=false;$('bottomDock').hidden=false;$('guestBtn').hidden=false;
+    goRoom('foyer',true);
+  },reduce?10:380);
+}
+$('enterHouseBtn').onclick=enterHouse;
+
+function goRoom(roomId,silent){
+  curRoom=roomId;
+  if(!silent){sfxCreak();fadeAlpha=.85}
+  var rm=CFG.rooms[roomId];
+  $('roomSub').textContent=rm.name;
+  $('storyLine').textContent=rm.ambient;
+  say(rm.name+'. '+rm.ambient);
+
+  var layer=$('spatialLayer');layer.textContent='';
+  rm.hotspots.forEach(function(h){
+    var b=document.createElement('button');b.type='button';
+    var isFound=h.route&&foundRoutes[h.route.p];
+    b.className='node '+(h.type==='clue'?'clue':'')+(isFound?' found':'');
+    b.style.left=(h.x*100)+'%';b.style.top=(h.y*100)+'%';
+    b.textContent=isFound?('✓ '+h.route.n+' ('+h.route.p+')'):h.label;
+    b.onclick=function(){
+      if(h.type==='move'){$('storyLine').textContent=h.reveal;goRoom(h.target,false)}
+      else if(h.route){
+        if(!foundRoutes[h.route.p]){foundRoutes[h.route.p]=h.route;sfxCreak();renderPocket()}
+        $('storyLine').textContent=h.reveal;say(h.reveal);goRoom(roomId,true);
+      }
+    };
+    layer.appendChild(b);
+  });
+}
+
+function renderPocket(){
+  var p=$('pocket');p.textContent='';
+  Object.keys(foundRoutes).forEach(function(k){
+    var r=foundRoutes[k],a=document.createElement('a');
+    a.className='btn key-link';a.href=r.p;a.textContent=r.n+' ('+r.p+') ↗';
+    p.appendChild(a);
+  });
+}
+
+function drawCover(img,px,py,zoom){
+  var iw=img.naturalWidth||16,ih=img.naturalHeight||9;
+  var sc=Math.max(W/iw,H/ih)*zoom;
+  var dw=iw*sc,dh=ih*sc;
+  var ox=(W-dw)*.5-((px/Math.max(1,W))-.5)*(dw-W)*.6;
+  var oy=(H-dh)*.5-((py/Math.max(1,H))-.5)*(dh-H)*.6;
+  cx.drawImage(img,ox,oy,dw,dh);
+}
+
+function drawFallbackScene(mood,now){
+  var g=cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#040507');g.addColorStop(1,mood||'#121820');
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  var u=Math.min(W,H)*.015,ox=((smx||W*.5)-W*.5)*.06,oy=((smy||H*.5)-H*.5)*.06;
+  cx.fillStyle='#07090d';
+  cx.fillRect(W*.5-u*16+ox,H*.42+oy,u*32,H*.58);
+  cx.beginPath();cx.moveTo(W*.5-u*20+ox,H*.42+oy);cx.lineTo(W*.5+ox,H*.18+oy);cx.lineTo(W*.5+u*20+ox,H*.42+oy);cx.closePath();cx.fill();
+  if(!inside&&stage>=2){
+    cx.fillStyle=stage>=3?'rgba(255,66,51,.55)':'rgba(255,180,95,.55)';
+    cx.fillRect(W*.5-u*2+ox,H*.28+oy,u*4,u*5);
+  }
+}
+
+function loop(now){
+  smx+=((mx||W*.5)-smx)*.08;smy+=((my||H*.48)-smy)*.08;
+  var breathe=reduce?1.05:(1.05+Math.sin(now*.0006)*.01);
+  cx.fillStyle='#030406';cx.fillRect(0,0,W,H);
+
+  if(!inside){
+    if(extImg&&extImg.ready)drawCover(extImg,smx,smy,breathe);
+    else drawFallbackScene('#101720',now);
+    if(!reduce&&Math.random()<.005)lightning=4;
+    if(lightning>0){cx.fillStyle='rgba(210,225,245,'+(lightning*.03)+')';cx.fillRect(0,0,W,H);lightning--}
+    for(var i=0;i<drips.length;i++){
+      var d=drips[i];
+      if(!reduce){d.y+=d.spd;if(d.y-d.len>H){d.y=-10;d.x=Math.random()*W}}
+      var dg=cx.createLinearGradient(d.x,d.y-d.len,d.x,d.y);
+      dg.addColorStop(0,'rgba(110,5,5,0)');dg.addColorStop(.7,'rgba(160,10,10,.6)');dg.addColorStop(1,'rgba(255,50,42,.85)');
+      cx.strokeStyle=dg;cx.lineWidth=d.w;cx.lineCap='round';
+      cx.beginPath();cx.moveTo(d.x,d.y-d.len);cx.lineTo(d.x,d.y);cx.stroke();
+    }
+  }else{
+    var rm=CFG.rooms[curRoom],im=getImg(rm.img);
+    if(im&&im.ready)drawCover(im,smx,smy,breathe);
+    else drawFallbackScene(rm.mood,now);
+    var rad=Math.min(W,H)*.42;
+    var dark=cx.createRadialGradient(smx,smy,rad*.22,smx,smy,rad*1.25);
+    dark.addColorStop(0,'rgba(0,0,0,.04)');dark.addColorStop(.62,'rgba(0,0,0,.55)');dark.addColorStop(1,'rgba(2,3,5,.92)');
+    cx.fillStyle=dark;cx.fillRect(0,0,W,H);
+  }
+
+  if(fadeAlpha>0){cx.fillStyle='rgba(3,4,6,'+fadeAlpha+')';cx.fillRect(0,0,W,H);fadeAlpha=Math.max(0,fadeAlpha-.04)}
+  requestAnimationFrame(loop);
+}
+
+function renderNotes(){
+  var list=[];
+  try{list=JSON.parse(localStorage.getItem('atlas_house_'+urlId))||[]}catch(e){}
+  if(!list.length)list=['“Check the stairs in the hall for the attic and cellar.”','“The 40.4 MHz dial hums loudest upstairs.”'];
+  $('noteCount').textContent=list.length;
+  var ul=$('noteList');ul.textContent='';
+  list.slice(0,8).forEach(function(t){var li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
+}
+$('noteForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var v=$('noteInput').value.replace(/[\u0000-\u001f<>]/g,'').trim();if(!v)return;
+  var list=[];try{list=JSON.parse(localStorage.getItem('atlas_house_'+urlId))||[]}catch(err){}
+  list.unshift('“'+v+'”');
+  try{localStorage.setItem('atlas_house_'+urlId,JSON.stringify(list.slice(0,15)))}catch(err){}
+  $('noteInput').value='';renderNotes();sfxCreak();
+});
+$('guestBtn').onclick=function(){$('guestModal').hidden=false};
+$('closeGuest').onclick=function(){$('guestModal').hidden=true};
+renderNotes();
+
+var seq='',clicks=0,ct=0;
+$('stamp').onclick=function(){
+  var n=Date.now();clicks=(n-ct<900)?clicks+1:1;ct=n;
+  if(clicks>=3){clicks=0;$('secretModal').hidden=false;sfxCreak()}
+};
+$('closeSecret').onclick=function(){$('secretModal').hidden=true};
+addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='m'||e.key==='M')toggleSound();
+  if(e.key==='Escape'){$('guestModal').hidden=true;$('secretModal').hidden=true}
+  seq=(seq+e.key).slice(-3);
+  if(seq==='404'){$('secretModal').hidden=false;sfxCreak()}
+});
+
+function resize(){
+  dpr=Math.min(devicePixelRatio||1,1.75);
+  W=innerWidth;H=innerHeight;R=Math.min(W,H)*.13;
+  [cv,fog].forEach(function(c){c.width=W*dpr;c.height=H*dpr});
+  cx.setTransform(dpr,0,0,dpr,0,0);fx.setTransform(dpr,0,0,dpr,0,0);
+  seedDrips();if(!fogDone&&!inside)paintFog();
+}
+addEventListener('resize',resize);resize();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
