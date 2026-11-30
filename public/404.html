@@ -90,8 +90,28 @@ body.ended #hud .btn{border-color:#ffd27f;box-shadow:0 0 24px rgba(255,210,127,.
 .music-pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .music-pads button{min-height:56px;padding:10px 6px;font-size:13px}
 #ghostChoices button{min-height:44px;text-align:left}
+#chase{position:fixed;inset:0;z-index:80;display:none;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 42%,rgba(70,0,0,.55),rgba(0,0,0,.97) 70%)}
+#chase.on{display:grid}
+.chase-face{width:min(52vw,340px);aspect-ratio:4/5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cellipse cx='200' cy='240' rx='130' ry='175' fill='%23d8d2c4'/%3E%3Cellipse cx='200' cy='240' rx='130' ry='175' fill='none' stroke='%235b554b' stroke-width='4'/%3E%3Cellipse cx='152' cy='215' rx='30' ry='42' fill='%23050505'/%3E%3Cellipse cx='248' cy='215' rx='30' ry='42' fill='%23050505'/%3E%3Cpath d='M145 320 Q200 395 255 320 Q200 350 145 320Z' fill='%23050505'/%3E%3Cpath d='M120 80 Q200 -10 280 80' stroke='%23201c18' stroke-width='12' fill='none'/%3E%3Cpath d='M168 388 L162 470' stroke='%237a0000' stroke-width='9'/%3E%3Cpath d='M232 388 L238 465' stroke='%237a0000' stroke-width='7'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 40px #000);animation:chaseIn 1.4s cubic-bezier(.2,.8,.2,1) infinite alternate}
+@keyframes chaseIn{from{transform:scale(.55) translateY(8%);opacity:.35}to{transform:scale(1.05) translateY(0);opacity:1}}
+#chase h2{margin:6px 0;font-size:clamp(44px,10vw,110px);color:#ff2a1a;letter-spacing:.08em;text-shadow:0 0 30px #7a0000}
+#chaseCopy{max-width:30em;margin:0 0 14px;color:#e8dfd2}
+#chaseBar{width:min(70vw,420px);height:8px;border:1px solid rgba(255,255,255,.25);margin:0 auto 18px;background:#120000}
+#chaseBar i{display:block;height:100%;width:0;background:#a80000;transition:width .12s}
+.chase-small{margin:10px 0 0;font:11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#b9b3a5}
+body.chasing::after{content:"";position:fixed;inset:0;z-index:79;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 35%,rgba(110,0,0,.45));animation:chasePulse .7s infinite alternate}
+@keyframes chasePulse{to{opacity:.35}}
+#death{position:fixed;inset:0;z-index:90;display:none;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,rgba(60,0,0,.6),#000 72%)}
+#death.on{display:grid}
+.death-face{width:min(38vw,240px);aspect-ratio:4/5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cellipse cx='200' cy='240' rx='130' ry='175' fill='%239a9488'/%3E%3Cellipse cx='152' cy='215' rx='30' ry='42' fill='%23000000'/%3E%3Cellipse cx='248' cy='215' rx='30' ry='42' fill='%23000000'/%3E%3Cpath d='M145 320 Q200 395 255 320 Q200 350 145 320Z' fill='%23000000'/%3E%3Cpath d='M168 388 L162 480' stroke='%235a0000' stroke-width='10'/%3E%3Cpath d='M232 388 L238 470' stroke='%235a0000' stroke-width='8'/%3E%3C/svg%3E") center/contain no-repeat;filter:grayscale(.5) contrast(1.2);opacity:.9}
+#death h2{margin:4px 0 8px;font-size:clamp(40px,9vw,92px);color:#c40000;letter-spacing:.06em;text-shadow:0 0 34px #500}
+#deathCopy{max-width:30em;margin:0 auto 18px;color:#ded6c8}
+body.dead{filter:saturate(.35) contrast(1.1)}
+.blood-splat{position:fixed;z-index:84;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='%237a0000'%3E%3Ccircle cx='100' cy='100' r='38'/%3E%3Ccircle cx='60' cy='70' r='12'/%3E%3Ccircle cx='140' cy='60' r='9'/%3E%3Ccircle cx='150' cy='130' r='14'/%3E%3Ccircle cx='55' cy='135' r='8'/%3E%3Cpath d='M100 138 q-6 40 4 58 q10-18 6-58z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:.85;animation:bloodIn .25s ease-out}
+@keyframes bloodIn{from{transform:scale(.4) rotate(0);opacity:0}to{opacity:.85}}
+#bloodVeil{position:fixed;inset:0;z-index:83;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 30%,rgba(120,0,0,.55));opacity:0;transition:opacity .25s}
 @media(prefers-reduced-motion:reduce){
-  #redMoon{animation:none}.eye-node{animation:none}
+  #redMoon{animation:none}.eye-node{animation:none}.chase-face{animation:none}
   .dot,.node.clue::before,body::before{animation:none}
   #fog,#intro,.node,button,.btn{transition:none}
 }
@@ -200,6 +220,29 @@ body::before{content:'';position:fixed;inset:-50%;width:200%;height:200%;backgro
   </div>
 </div>
 
+<div id="chase" role="dialog" aria-modal="true" aria-labelledby="chaseTitle">
+  <div>
+    <div class="chase-face" aria-hidden="true"></div>
+    <h2 id="chaseTitle">RUN.</h2>
+    <p id="chaseCopy">It is already in the room.</p>
+    <div id="chaseBar"><i></i></div>
+    <button id="chaseBtn" type="button">RUN →</button>
+    <p class="chase-small">Press Space / Enter · 5 hits to escape</p>
+  </div>
+</div>
+<div id="death" role="dialog" aria-modal="true" aria-labelledby="deathTitle">
+  <div>
+    <div class="death-face" aria-hidden="true"></div>
+    <p class="kicker">THE MANOR KEEPS YOU</p>
+    <h2 id="deathTitle">YOU DIED.</h2>
+    <p id="deathCopy">The manor keeps what it catches.</p>
+    <div class="row" style="justify-content:center">
+      <a class="btn" href="/">Return Home</a>
+      <button id="deathRetry" type="button">Try Again</button>
+    </div>
+  </div>
+</div>
+<div id="bloodVeil"></div>
 <div id="ending" hidden aria-live="polite">
   <p class="kicker" style="color:var(--ink)">SIGNAL RECOVERED</p>
   <h2>You found the way out.</h2>
@@ -673,7 +716,7 @@ function enterHouse(){
 $('enterHouseBtn').onclick=enterHouse;
 
 function goRoom(roomId,silent){
-  curRoom=roomId;roomsVisited[roomId]=1;updateProgress();clearEyes();eyeCaught=0;eyeTimer=0;
+  curRoom=roomId;roomsVisited[roomId]=1;updateProgress();clearEyes();eyeCaught=0;eyeTimer=0;eyeEscaped=0;
   setAmbience(inside?roomId:'outside');
   if(ac&&droneOsc){var df={foyer:42,attic:68,basement:30}[roomId]||42;droneOsc.frequency.setTargetAtTime(df,ac.currentTime,.5)}
   if(soundOn){if(roomId==='attic')SND.radioVoice();else if(roomId==='basement')SND.dripEcho();else SND.floorCreak()}
@@ -697,6 +740,7 @@ function goRoom(roomId,silent){
       else if(h.type==='musicbox'){openMusicBox();return}
       else if(h.route){
         if(!foundRoutes[h.route.p]){foundRoutes[h.route.p]=h.route;sfxCreak();if(!calm&&!reduce)triggerGlitch(.9);renderPocket()}
+        if(h.mirror){mirrorLooks++;if(mirrorLooks>=2&&!calm&&!reduce){startChase('The mirror kept your reflection.');return}}
         if(h.mirror&&!mirrorDone&&!reduce&&!calm){mirrorDone=true;mirrorGhost.active=true;mirrorGhost.t=0;flashOnce();sfxSting();SND.mirrorCrack();vibrate(40)}
         $('storyLine').textContent=h.reveal;say(h.reveal);goRoom(roomId,true);
       }
@@ -815,7 +859,8 @@ function spawnCreeper(){
 var tension=0,lastBig=0,lastSmall=0,lastScareName='',startAt=0;
 var handprints=[],breathT=0,crackT=0,crackLines=null,fingers={active:false,t:0,i:0};
 var ghostCursor={active:false,x:0,y:0},portraitT=0,wallT=0,shadowT=0,waterLevel=0,dustSeed=null;
-var roomsVisited={},ending=false,eyeNode=null,eyeSpawn=0,eyeCaught=0,eyeTimer=0,hostWhisper=0;
+var roomsVisited={},ending=false,eyeNode=null,eyeSpawn=0,eyeCaught=0,eyeTimer=0,hostWhisper=0,eyeEscaped=0,mirrorLooks=0,carveCount=0,mbFails=0,dialFails=0;
+var chase={active:false,hits:0,need:5,timer:0,beat:0},dead=false;
 function updateProgress(){
   var rooms=Object.keys(roomsVisited).length,clues=Object.keys(foundRoutes).length;
   var p=$('progress');if(p)p.textContent='Rooms '+rooms+'/5 · Clues '+clues+'/3 · Secrets 0/2';
@@ -851,14 +896,14 @@ function spawnEye(now){
   b.onclick=function(){
     if(b!==eyeNode)return;clearEyes();eyeCaught++;eyeTimer=now;
     sfxWhisper((Math.random()*2-1));SND.gasp();say('You caught an eye. '+eyeCaught+' of 3.');
-    if(eyeCaught>=3){eyeCaught=0;SND.mirrorCrack();if(!calm&&!reduce){triggerGlitch(.85);runScare(stage>=2?'creeper':'flicker',now)};$('storyLine').textContent='Three eyes banished. The room blinks first. Something deeper wakes.'}
+    if(eyeCaught>=3){eyeCaught=0;SND.mirrorCrack();if(!calm&&!reduce){triggerGlitch(.85);startChase('You touched what was watching.')}$('storyLine').textContent='Three eyes banished. The room blinks first. Something deeper wakes.'}
   };
   $('gameLayer').appendChild(b);eyeNode=b;eyeSpawn=now;
 }
 function updateEyes(now){
   if(!inside){clearEyes();return}
   if(!eyeNode&&now-eyeTimer>3500){eyeTimer=now;spawnEye(now)}
-  else if(eyeNode&&now-eyeSpawn>6500){clearEyes();eyeTimer=now;sfxWhisper((Math.random()*2-1))}
+  else if(eyeNode&&now-eyeSpawn>6500){clearEyes();eyeTimer=now;eyeEscaped++;sfxWhisper((Math.random()*2-1));if(eyeEscaped>=3&&!calm&&!reduce)startChase('The eyes found you.')}
 }
 var GHOST_QA=[
   {q:'Do you believe the dead can hear you?',a:[['Yes',1],['No',-1],['I hope not',0]]},
@@ -888,10 +933,10 @@ function finishGhostQA(){
   if(good){
     if(!foundRoutes['/transmission/']){foundRoutes['/transmission/']={n:'Transmission',p:'/transmission/'};renderPocket()}
     SND.musicBox();
-  }else if(!calm&&!reduce){runScare('creeper',performance.now());flashOnce();sfxSting()}
+  }else if(!calm&&!reduce){startChase('The ghost judged you.')}
 }
 var MB_NOTES=[0,220,277.18,329.63,440],mbSeq=[],mbStep=0,mbPlaying=false;
-function openMusicBox(){mbSeq=[];mbStep=0;mbPlaying=false;$('musicTitle').textContent='Repeat the lullaby';$('musicHint').textContent='Listen...';openModal('musicModal','closeMusic');SND.musicBox();setTimeout(nextMB,1300)}
+function openMusicBox(){mbSeq=[];mbStep=0;mbPlaying=false;mbFails=0;$('musicTitle').textContent='Repeat the lullaby';$('musicHint').textContent='Listen...';openModal('musicModal','closeMusic');SND.musicBox();setTimeout(nextMB,1300)}
 function nextMB(){
   if(mbSeq.length>=4){winMB();return}
   mbSeq.push(1+Math.floor(Math.random()*4));mbStep=0;mbPlaying=true;
@@ -912,7 +957,8 @@ function pressMB(n){
     tone(MB_NOTES[n],.3,'triangle',.055,0);mbStep++;
     if(mbStep===mbSeq.length){$('musicHint').textContent='Good. Again.';setTimeout(nextMB,700)}
   }else{
-    mbPlaying=false;mbSeq=[];mbStep=0;sfxSting();SND.giggle();
+    mbPlaying=false;mbSeq=[];mbStep=0;mbFails++;sfxSting();SND.giggle();
+    if(mbFails>=3&&!calm&&!reduce){$('musicHint').textContent='The box will not forgive you.';startChase('The lullaby broke.');return}
     $('musicHint').textContent='Wrong note. The box resets. Listen again.';
     setTimeout(nextMB,1200);
   }
@@ -929,6 +975,53 @@ $('musicPads').addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('button[data-note]'):null;
   if(b)pressMB(+b.getAttribute('data-note'));
 });
+function bloodSplat(){
+  var b=document.createElement('div');b.className='blood-splat';
+  var sz=18+Math.random()*28;
+  b.style.width=sz+'vw';b.style.height=sz+'vw';
+  b.style.left=(Math.random()*86-12)+'vw';b.style.top=(Math.random()*72-10)+'vh';
+  b.style.transform='rotate('+(Math.random()*360)+'deg)';
+  document.body.appendChild(b);
+  setTimeout(function(){b.remove()},3500);
+  var v=$('bloodVeil');if(v){v.style.opacity='.55';setTimeout(function(){v.style.opacity='0'},450)}
+}
+function startChase(cause){
+  if(chase.active||dead)return;
+  chase.active=true;chase.hits=0;
+  closeModal('ghostModal');closeModal('musicModal');closeModal('secretModal');closeDial();
+  $('chaseCopy').textContent=cause||'It found you.';
+  $('chase').classList.add('on');document.body.classList.add('chasing');
+  $('chaseBar').firstElementChild.style.width='0%';$('chaseBtn').textContent='RUN →';
+  bloodSplat();flashOnce();SND.thunderNear();SND.gasp();SND.heartFast();
+  chase.beat=setInterval(function(){SND.heartFast();SND.breath()},700);
+  chase.timer=setTimeout(function(){die(chase.cause||cause)},7000);
+  try{$('chaseBtn').focus({preventScroll:true})}catch(e){}
+}
+function chaseHit(){
+  if(!chase.active||dead)return;
+  chase.hits++;SND.woodKnock();SND.gasp();bloodSplat();
+  $('chaseBar').firstElementChild.style.width=Math.min(100,chase.hits/chase.need*100)+'%';
+  if(chase.hits>=chase.need)escapeChase();
+}
+function endChase(){
+  chase.active=false;clearTimeout(chase.timer);clearInterval(chase.beat);
+  $('chase').classList.remove('on');document.body.classList.remove('chasing');
+}
+function escapeChase(){
+  if(!chase.active)return;endChase();
+  say('You escaped the manor. For now.');SND.clockChime();
+  setTimeout(function(){location.href='/'},650);
+}
+function die(cause){
+  if(dead)return;dead=true;endChase();
+  $('deathCopy').textContent=cause||'The manor keeps what it catches.';
+  $('death').classList.add('on');document.body.classList.add('dead');
+  bloodSplat();bloodSplat();bloodSplat();
+  SND.thunderNear();sfxSting();SND.heartSlow();
+  try{$('deathRetry').focus({preventScroll:true})}catch(e){}
+}
+$('chaseBtn').onclick=chaseHit;
+$('deathRetry').onclick=function(){location.reload()};
 function makeCrack(){
   var x0=W*.62,y0=H*.3,arr=[];
   for(var i=0;i<9;i++){
@@ -947,6 +1040,7 @@ function runScare(name,now){
   if(sc.big){if(now-lastBig<8000)return;lastBig=now}else{if(now-lastSmall<3000)return;lastSmall=now}
   lastScareName=name;tension=Math.max(0,tension-(sc.big?.45:.2));
   say('Scare: '+name+'.');
+  if(!calm&&(name==='lunge'||name==='creeper'||name==='sting'))bloodSplat();
   switch(name){
     case 'gate':lightning=4;gateFigure=true;if(soundOn)setTimeout(sfxThunder,600);break;
     case 'lunge':lunge.active=true;lunge.t=0;flashOnce();sfxSting();vibrate(60);break;
@@ -1267,6 +1361,7 @@ function updateDial(){
   $('freqRead').textContent=f.toFixed(2)+' MHz · '+state;
   $('sigBar').style.width=Math.max(0,Math.min(100,(1-d/2)*100))+'%';
   if(staticG&&ac)staticG.gain.setTargetAtTime(Math.min(.035,d*.06),ac.currentTime,.05);
+  if(d>2.2){dialFails++;if(dialFails>=12&&!calm&&!reduce){dialFails=0;startChase('The static found you.')}}else if(d<1)dialFails=0;
   if(locked&&!foundRoutes['/about/']){
     foundRoutes['/about/']={n:'About',p:'/about/'};renderPocket();
     $('dialHint').textContent='Signal locked. A route resolves: About the manor (/about/).';
@@ -1305,7 +1400,7 @@ $('noteForm').addEventListener('submit',function(e){
   var list=[];try{list=JSON.parse(localStorage.getItem('atlas_house_'+urlId))||[]}catch(err){}
   list.unshift('“'+v+'”');
   try{localStorage.setItem('atlas_house_'+urlId,JSON.stringify(list.slice(0,15)))}catch(err){}
-  $('noteInput').value='';renderNotes();sfxCreak();
+  $('noteInput').value='';renderNotes();sfxCreak();carveCount++;bloodSplat();if(carveCount>=3&&!calm&&!reduce)startChase('It read what you wrote.');
 });
 $('guestBtn').onclick=function(){openModal('guestModal','noteInput')};
 $('closeGuest').onclick=function(){closeModal('guestModal')};
@@ -1318,6 +1413,7 @@ $('stamp').onclick=function(){
 };
 $('closeSecret').onclick=function(){closeModal('secretModal')};
 addEventListener('keydown',function(e){
+  if(chase.active&&(e.key===' '||e.key==='Enter')){e.preventDefault();chaseHit();return}
   if(e.key==='Escape'){closeModal('guestModal');closeModal('secretModal');closeModal('ghostModal');closeModal('musicModal');closeDial();return}
   if(e.target.tagName==='INPUT')return;
   if(e.key==='m'||e.key==='M')toggleSound();
