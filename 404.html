@@ -326,7 +326,9 @@ $('backBtn').onclick=function(){history.length>1?history.back():location.href='/
 function enterHouse(){
   if(inside)return;
   inside=true;sfxCreak();fadeAlpha=1;
-  fog.style.opacity='0';fog.style.pointerEvents='none';
+  $('intro').style.transition='opacity 0.6s ease';
+fog.style.transition='opacity 0.8s ease';
+fog.style.opacity='0';fog.style.pointerEvents='none';
   $('intro').style.opacity='0';$('intro').style.pointerEvents='none';
   setTimeout(function(){
     fog.hidden=true;$('intro').hidden=true;
@@ -472,4 +474,14 @@ requestAnimationFrame(loop);
 })();
 </script>
 </body>
-</html>
+</html><style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap');
+body { font-family: 'Cinzel', Georgia, serif !important; }
+#viewport::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:6;
+  background: radial-gradient(circle at 50% 48%, transparent 30%, rgba(4,5,7,0.85) 100%);
+}
+#fog { backdrop-filter: brightness(0.7) contrast(1.2); }
+.cta, .btn { font-family: 'Cinzel', ui-monospace, monospace !important; letter-spacing: 0.08em; }
+h1 { font-family: 'Cinzel', Georgia, serif !important; }
+</style>
